@@ -14,6 +14,20 @@ steps:
     when:
       path: "**/pyproject.toml"
 
+  # NetApp S3 (StorageGRID/ONTAP): S3-compatible, so plain AWS CLI with
+  # --endpoint-url. If TLS uses an internal CA, add --no-verify-ssl or mount the CA.
+  upload-packages-s3:
+    image: amazon/aws-cli
+    environment:
+      AWS_ACCESS_KEY_ID: { from_secret: s3_access_key }
+      AWS_SECRET_ACCESS_KEY: { from_secret: s3_secret_key }
+      AWS_DEFAULT_REGION: us-east-1   # ignored by NetApp but the CLI requires one
+    commands:
+      - aws s3 cp --endpoint-url ${S3_ENDPOINT} mcp-wheels.tar.gz s3://${S3_BUCKET}/mcp-wheels/mcp-wheels-${CI_COMMIT_SHA:0:8}.tar.gz
+      - aws s3 cp --endpoint-url ${S3_ENDPOINT} mcp-wheels.tar.gz s3://${S3_BUCKET}/mcp-wheels/latest.tar.gz
+    when:
+      path: "**/pyproject.toml"
+
   build-keycloak-mcp:
     image: woodpeckerci/plugin-docker-buildx
     settings:
