@@ -3,16 +3,14 @@ when:
     branch: main
 
 steps:
-  sync-packages:
+  # Air-gapped flow: this step only BUILDS the tarball; a human carries
+  # mcp-wheels.tar.gz inside and runs scripts/push-packages.sh against Artifactory.
+  download-packages:
     image: python:3.12-slim-bookworm
-    environment:
-      ARTIFACTORY_PYPI_URL: ${ARTIFACTORY_PYPI_URL}
-      ARTIFACTORY_USER: { from_secret: artifactory_user }
-      ARTIFACTORY_PASSWORD: { from_secret: artifactory_password }
     commands:
       # gcc + libkrb5-dev: pip download builds the gssapi/krb5 sdists into wheels
       - apt-get update && apt-get install -y --no-install-recommends gcc python3-dev libkrb5-dev git
-      - bash scripts/sync-packages.sh
+      - bash scripts/download-packages.sh
     when:
       path: "**/pyproject.toml"
 
