@@ -1,0 +1,7 @@
+resource "keycloak_required_action" "{{ action_alias }}" {
+  realm_id       = "{{ realm }}"
+  alias          = "{{ action_alias }}"
+  default_action = {{ default_action }}
+  enabled        = true
+  priority       = {{ priority }}
+}

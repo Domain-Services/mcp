@@ -1,0 +1,11 @@
+resource "keycloak_authentication_flow" "{{ flow_alias }}" {
+  realm_id = "{{ realm }}"
+  alias    = "{{ flow_alias }}"
+}
+
+resource "keycloak_authentication_execution" "{{ flow_alias }}_forms" {
+  realm_id          = "{{ realm }}"
+  parent_flow_alias = keycloak_authentication_flow.{{ flow_alias }}.alias
+  authenticator     = "{{ authenticator }}"
+  requirement       = "{{ requirement }}"
+}

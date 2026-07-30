@@ -1,0 +1,10 @@
+# Audience mapper: the usual reason a token is rejected by a resource server.
+resource "keycloak_openid_audience_protocol_mapper" "{{ mapper_name }}" {
+  realm_id  = "{{ realm }}"
+  client_id = "{{ client_uuid }}"
+  name      = "{{ mapper_name }}"
+
+  included_client_audience = "{{ audience }}"
+  add_to_access_token      = true
+  add_to_id_token          = false
+}

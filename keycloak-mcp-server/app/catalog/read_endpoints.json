@@ -1,0 +1,3667 @@
+{
+ "attack_detection": [
+  {
+   "description": "Get the brute force detection status for a specific user, including number of failures and disabled state.",
+   "name": "get_user_brute_force_status",
+   "path": "/admin/realms/{realm}/attack-detection/brute-force/users/{user_id}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "ID of the user",
+     "name": "user_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  }
+ ],
+ "authentication": [
+  {
+   "description": "Get an authentication execution by ID.",
+   "name": "get_auth_execution",
+   "path": "/admin/realms/{realm}/authentication/executions/{execution_id}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "ID of the authentication execution",
+     "name": "execution_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get an authentication flow by ID.",
+   "name": "get_auth_flow",
+   "path": "/admin/realms/{realm}/authentication/flows/{id}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "ID of the authentication flow",
+     "name": "id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get an authenticator configuration by ID.",
+   "name": "get_authenticator_config",
+   "path": "/admin/realms/{realm}/authentication/config/{id}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "ID of the authenticator configuration",
+     "name": "id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get the configuration description for a specific authenticator provider.",
+   "name": "get_authenticator_config_description",
+   "path": "/admin/realms/{realm}/authentication/config-description/{provider_id}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "ID of the authenticator provider",
+     "name": "provider_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get the configuration for an authentication execution by execution ID and config ID.",
+   "name": "get_execution_config",
+   "path": "/admin/realms/{realm}/authentication/executions/{execution_id}/config/{id}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "ID of the authentication execution",
+     "name": "execution_id",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "ID of the authenticator configuration",
+     "name": "id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get all executions for an authentication flow.",
+   "name": "get_flow_executions",
+   "path": "/admin/realms/{realm}/authentication/flows/{flow_alias}/executions",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Alias of the authentication flow",
+     "name": "flow_alias",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get the per-client configuration description for authentication.",
+   "name": "get_per_client_config_description",
+   "path": "/admin/realms/{realm}/authentication/per-client-config-description",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get a required action by alias.",
+   "name": "get_required_action",
+   "path": "/admin/realms/{realm}/authentication/required-actions/{alias}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Alias of the required action",
+     "name": "alias",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get the configuration for a required action by alias.",
+   "name": "get_required_action_config",
+   "path": "/admin/realms/{realm}/authentication/required-actions/{alias}/config",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Alias of the required action",
+     "name": "alias",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get the configuration description for a required action by alias.",
+   "name": "get_required_action_config_description",
+   "path": "/admin/realms/{realm}/authentication/required-actions/{alias}/config-description",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Alias of the required action",
+     "name": "alias",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List all authentication flows in the realm.",
+   "name": "list_auth_flows",
+   "path": "/admin/realms/{realm}/authentication/flows",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List all authenticator providers available in the realm.",
+   "name": "list_authenticator_providers",
+   "path": "/admin/realms/{realm}/authentication/authenticator-providers",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List all client authenticator providers available in the realm.",
+   "name": "list_client_authenticator_providers",
+   "path": "/admin/realms/{realm}/authentication/client-authenticator-providers",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List all form action providers available in the realm.",
+   "name": "list_form_action_providers",
+   "path": "/admin/realms/{realm}/authentication/form-action-providers",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List all form providers available in the realm.",
+   "name": "list_form_providers",
+   "path": "/admin/realms/{realm}/authentication/form-providers",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List all required actions in the realm.",
+   "name": "list_required_actions",
+   "path": "/admin/realms/{realm}/authentication/required-actions",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List all unregistered required actions in the realm.",
+   "name": "list_unregistered_required_actions",
+   "path": "/admin/realms/{realm}/authentication/unregistered-required-actions",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  }
+ ],
+ "certificates": [
+  {
+   "description": "Get key information for a client certificate attribute, including certificate and key metadata.",
+   "name": "get_client_key_info",
+   "path": "/admin/realms/{realm}/clients/{client_uuid}/certificates/{attr}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Certificate attribute name",
+     "name": "attr",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  }
+ ],
+ "client_initial_access": [
+  {
+   "description": "List all client initial access tokens for the realm.",
+   "name": "list_client_initial_access_tokens",
+   "path": "/admin/realms/{realm}/clients-initial-access",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  }
+ ],
+ "client_registration_policy": [
+  {
+   "description": "List all client registration policy providers for the realm.",
+   "name": "list_client_registration_policy_providers",
+   "path": "/admin/realms/{realm}/client-registration-policy/providers",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  }
+ ],
+ "client_role_mappings": [
+  {
+   "description": "Get available client-level roles that can be mapped to the group.",
+   "name": "get_available_group_client_roles",
+   "path": "/admin/realms/{realm}/groups/{group_id}/role-mappings/clients/{client_id}/available",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Group UUID",
+     "name": "group_id",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get available client-level roles that can be mapped to the user.",
+   "name": "get_available_user_client_roles",
+   "path": "/admin/realms/{realm}/users/{user_id}/role-mappings/clients/{client_id}/available",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "User UUID",
+     "name": "user_id",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get effective (composite) client-level role mappings for the group.",
+   "name": "get_effective_group_client_role_mappings",
+   "path": "/admin/realms/{realm}/groups/{group_id}/role-mappings/clients/{client_id}/composite",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Group UUID",
+     "name": "group_id",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get effective (composite) client-level role mappings for the user.",
+   "name": "get_effective_user_client_role_mappings",
+   "path": "/admin/realms/{realm}/users/{user_id}/role-mappings/clients/{client_id}/composite",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "User UUID",
+     "name": "user_id",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get client-level role mappings for the group.",
+   "name": "get_group_client_role_mappings",
+   "path": "/admin/realms/{realm}/groups/{group_id}/role-mappings/clients/{client_id}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Group UUID",
+     "name": "group_id",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get client-level role mappings for the user.",
+   "name": "get_user_client_role_mappings",
+   "path": "/admin/realms/{realm}/users/{user_id}/role-mappings/clients/{client_id}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "User UUID",
+     "name": "user_id",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  }
+ ],
+ "client_scopes": [
+  {
+   "description": "Get a client scope by ID.",
+   "name": "get_client_scope",
+   "path": "/admin/realms/{realm}/client-scopes/{client_scope_id}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client scope ID",
+     "name": "client_scope_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get a client template by ID (legacy).",
+   "name": "get_client_template",
+   "path": "/admin/realms/{realm}/client-templates/{client_scope_id}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client scope ID",
+     "name": "client_scope_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List all client scopes for the realm.",
+   "name": "list_client_scopes",
+   "path": "/admin/realms/{realm}/client-scopes",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List all client templates for the realm (legacy).",
+   "name": "list_client_templates",
+   "path": "/admin/realms/{realm}/client-templates",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  }
+ ],
+ "clients": [
+  {
+   "description": "Generate an example access token for evaluating client scopes.",
+   "name": "generate_example_access_token",
+   "path": "/admin/realms/{realm}/clients/{client_uuid}/evaluate-scopes/generate-example-access-token",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": [
+    {
+     "description": "Scope to evaluate",
+     "name": "scope",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "ID of the user",
+     "name": "userId",
+     "required": false,
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "description": "Generate an example ID token for evaluating client scopes.",
+   "name": "generate_example_id_token",
+   "path": "/admin/realms/{realm}/clients/{client_uuid}/evaluate-scopes/generate-example-id-token",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": [
+    {
+     "description": "Scope to evaluate",
+     "name": "scope",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "ID of the user",
+     "name": "userId",
+     "required": false,
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "description": "Generate example userinfo for evaluating client scopes.",
+   "name": "generate_example_userinfo",
+   "path": "/admin/realms/{realm}/clients/{client_uuid}/evaluate-scopes/generate-example-userinfo",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": [
+    {
+     "description": "Scope to evaluate",
+     "name": "scope",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "ID of the user",
+     "name": "userId",
+     "required": false,
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "description": "Get a client by UUID.",
+   "name": "get_client",
+   "path": "/admin/realms/{realm}/clients/{client_uuid}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get evaluated protocol mappers for a client.",
+   "name": "get_client_evaluated_protocol_mappers",
+   "path": "/admin/realms/{realm}/clients/{client_uuid}/evaluate-scopes/protocol-mappers",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": [
+    {
+     "description": "Scope to evaluate",
+     "name": "scope",
+     "required": false,
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "description": "Get granted scope mappings for a client by role container.",
+   "name": "get_client_granted_scope_mappings",
+   "path": "/admin/realms/{realm}/clients/{client_uuid}/evaluate-scopes/scope-mappings/{role_container_id}/granted",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Role container ID",
+     "name": "role_container_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": [
+    {
+     "description": "Scope to evaluate",
+     "name": "scope",
+     "required": false,
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "description": "Get the installation provider configuration for a client.",
+   "name": "get_client_installation_provider",
+   "path": "/admin/realms/{realm}/clients/{client_uuid}/installation/providers/{provider_id}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Installation provider ID",
+     "name": "provider_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get management permissions for a client.",
+   "name": "get_client_management_permissions",
+   "path": "/admin/realms/{realm}/clients/{client_uuid}/management/permissions",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get not-granted scope mappings for a client by role container.",
+   "name": "get_client_not_granted_scope_mappings",
+   "path": "/admin/realms/{realm}/clients/{client_uuid}/evaluate-scopes/scope-mappings/{role_container_id}/not-granted",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Role container ID",
+     "name": "role_container_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": [
+    {
+     "description": "Scope to evaluate",
+     "name": "scope",
+     "required": false,
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "description": "Get the registration access token for a client.",
+   "name": "get_client_registration_access_token",
+   "path": "/admin/realms/{realm}/clients/{client_uuid}/registration-access-token",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get the client secret for a client.",
+   "name": "get_client_secret",
+   "path": "/admin/realms/{realm}/clients/{client_uuid}/client-secret",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get the service account user for a client.",
+   "name": "get_client_service_account_user",
+   "path": "/admin/realms/{realm}/clients/{client_uuid}/service-account-user",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get the number of active sessions for a client.",
+   "name": "get_client_session_count",
+   "path": "/admin/realms/{realm}/clients/{client_uuid}/session-count",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get the rotated secret for a client.",
+   "name": "get_rotated_client_secret",
+   "path": "/admin/realms/{realm}/clients/{client_uuid}/client-secret/rotated",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List default client scopes for a client.",
+   "name": "list_client_default_scopes",
+   "path": "/admin/realms/{realm}/clients/{client_uuid}/default-client-scopes",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List optional client scopes for a client.",
+   "name": "list_client_optional_scopes",
+   "path": "/admin/realms/{realm}/clients/{client_uuid}/optional-client-scopes",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List active user sessions for a client.",
+   "name": "list_client_user_sessions",
+   "path": "/admin/realms/{realm}/clients/{client_uuid}/user-sessions",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": [
+    {
+     "description": "Pagination offset",
+     "name": "first",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "description": "Maximum number of results",
+     "name": "max",
+     "required": false,
+     "type": "integer"
+    }
+   ]
+  },
+  {
+   "description": "List all clients in the realm.",
+   "name": "list_clients",
+   "path": "/admin/realms/{realm}/clients",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": [
+    {
+     "description": "Client ID filter",
+     "name": "clientId",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "Whether to return only viewable clients",
+     "name": "viewableOnly",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "Pagination offset",
+     "name": "first",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "description": "Maximum number of results",
+     "name": "max",
+     "required": false,
+     "type": "integer"
+    }
+   ]
+  },
+  {
+   "description": "Test if registered cluster nodes for the client are available.",
+   "name": "test_client_nodes_available",
+   "path": "/admin/realms/{realm}/clients/{client_uuid}/test-nodes-available",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  }
+ ],
+ "component": [
+  {
+   "description": "Get a component by ID.",
+   "name": "get_component",
+   "path": "/admin/realms/{realm}/components/{component_id}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Component ID",
+     "name": "component_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List all components for the realm, optionally filtered by name, parent, or type.",
+   "name": "list_components",
+   "path": "/admin/realms/{realm}/components",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": [
+    {
+     "description": "Component name filter",
+     "name": "name",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "Parent component ID filter",
+     "name": "parent",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "Component type filter",
+     "name": "type",
+     "required": false,
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "description": "List sub-component types available for a component.",
+   "name": "list_sub_component_types",
+   "path": "/admin/realms/{realm}/components/{component_id}/sub-component-types",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Component ID",
+     "name": "component_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": [
+    {
+     "description": "Component type filter",
+     "name": "type",
+     "required": false,
+     "type": "string"
+    }
+   ]
+  }
+ ],
+ "groups": [
+  {
+   "description": "Get the number of groups in the realm.",
+   "name": "count_groups",
+   "path": "/admin/realms/{realm}/groups/count",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": [
+    {
+     "description": "Search string for group name",
+     "name": "search",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "If true, only count top-level groups",
+     "name": "top",
+     "required": false,
+     "type": "boolean"
+    }
+   ]
+  },
+  {
+   "description": "Get a group by ID.",
+   "name": "get_group",
+   "path": "/admin/realms/{realm}/groups/{group_id}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Group ID",
+     "name": "group_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get management permissions for a group.",
+   "name": "get_group_management_permissions",
+   "path": "/admin/realms/{realm}/groups/{group_id}/management/permissions",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Group ID",
+     "name": "group_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List children of a group.",
+   "name": "list_group_children",
+   "path": "/admin/realms/{realm}/groups/{group_id}/children",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Group ID",
+     "name": "group_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": [
+    {
+     "description": "Pagination offset",
+     "name": "first",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "description": "Maximum results size",
+     "name": "max",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "description": "If true, return brief representation",
+     "name": "briefRepresentation",
+     "required": false,
+     "type": "boolean"
+    }
+   ]
+  },
+  {
+   "description": "List members of a group.",
+   "name": "list_group_members",
+   "path": "/admin/realms/{realm}/groups/{group_id}/members",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Group ID",
+     "name": "group_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": [
+    {
+     "description": "Pagination offset",
+     "name": "first",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "description": "Maximum results size",
+     "name": "max",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "description": "If true, return brief representation",
+     "name": "briefRepresentation",
+     "required": false,
+     "type": "boolean"
+    }
+   ]
+  },
+  {
+   "description": "List all groups for the realm.",
+   "name": "list_groups",
+   "path": "/admin/realms/{realm}/groups",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": [
+    {
+     "description": "Search string for group name",
+     "name": "search",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "If true, search is exact match",
+     "name": "exact",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "description": "Pagination offset",
+     "name": "first",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "description": "Maximum results size",
+     "name": "max",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "description": "If true, return brief representation",
+     "name": "briefRepresentation",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "description": "Custom query for searching groups",
+     "name": "q",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "If true, populate group hierarchy",
+     "name": "populateHierarchy",
+     "required": false,
+     "type": "boolean"
+    }
+   ]
+  }
+ ],
+ "identity_providers": [
+  {
+   "description": "Export the broker configuration for an identity provider.",
+   "name": "export_identity_provider_broker_config",
+   "path": "/admin/realms/{realm}/identity-provider/instances/{alias}/export",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Identity provider alias",
+     "name": "alias",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get an identity provider by alias.",
+   "name": "get_identity_provider",
+   "path": "/admin/realms/{realm}/identity-provider/instances/{alias}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Identity provider alias",
+     "name": "alias",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get an identity provider by provider ID.",
+   "name": "get_identity_provider_by_provider_id",
+   "path": "/admin/realms/{realm}/identity-provider/providers/{provider_id}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Provider ID",
+     "name": "provider_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get a mapper for an identity provider by mapper ID.",
+   "name": "get_identity_provider_mapper",
+   "path": "/admin/realms/{realm}/identity-provider/instances/{alias}/mappers/{mapper_id}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Identity provider alias",
+     "name": "alias",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Mapper ID",
+     "name": "mapper_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get the management permissions for an identity provider.",
+   "name": "get_identity_provider_permissions",
+   "path": "/admin/realms/{realm}/identity-provider/instances/{alias}/management/permissions",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Identity provider alias",
+     "name": "alias",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List available mapper types for an identity provider.",
+   "name": "list_identity_provider_mapper_types",
+   "path": "/admin/realms/{realm}/identity-provider/instances/{alias}/mapper-types",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Identity provider alias",
+     "name": "alias",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List all mappers for an identity provider.",
+   "name": "list_identity_provider_mappers",
+   "path": "/admin/realms/{realm}/identity-provider/instances/{alias}/mappers",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Identity provider alias",
+     "name": "alias",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List all identity providers for the realm.",
+   "name": "list_identity_providers",
+   "path": "/admin/realms/{realm}/identity-provider/instances",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": [
+    {
+     "description": "Search filter",
+     "name": "search",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "Pagination offset",
+     "name": "first",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "description": "Maximum results size",
+     "name": "max",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "description": "If true, return only basic information",
+     "name": "briefRepresentation",
+     "required": false,
+     "type": "boolean"
+    }
+   ]
+  }
+ ],
+ "key": [
+  {
+   "description": "Get the active key for the realm by key type.",
+   "name": "get_active_realm_key",
+   "path": "/admin/realms/{realm}/keys/active/{kty}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Key type (e.g. RSA, EC)",
+     "name": "kty",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get the keys for the realm, including active and passive keys and their details.",
+   "name": "get_realm_keys",
+   "path": "/admin/realms/{realm}/keys",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  }
+ ],
+ "organizations": [
+  {
+   "description": "Get an organization by ID.",
+   "name": "get_organization",
+   "path": "/admin/realms/{realm}/organizations/{org_id}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Organization ID",
+     "name": "org_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get an identity provider linked to an organization by alias.",
+   "name": "get_organization_identity_provider",
+   "path": "/admin/realms/{realm}/organizations/{org_id}/identity-providers/{alias}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Organization ID",
+     "name": "org_id",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Identity provider alias",
+     "name": "alias",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get a specific member of an organization.",
+   "name": "get_organization_member",
+   "path": "/admin/realms/{realm}/organizations/{org_id}/members/{user_id}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Organization ID",
+     "name": "org_id",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "User ID",
+     "name": "user_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List identity providers linked to an organization.",
+   "name": "list_organization_identity_providers",
+   "path": "/admin/realms/{realm}/organizations/{org_id}/identity-providers",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Organization ID",
+     "name": "org_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List members of an organization.",
+   "name": "list_organization_members",
+   "path": "/admin/realms/{realm}/organizations/{org_id}/members",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Organization ID",
+     "name": "org_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": [
+    {
+     "description": "Pagination offset",
+     "name": "first",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "description": "Maximum results to return",
+     "name": "max",
+     "required": false,
+     "type": "integer"
+    }
+   ]
+  },
+  {
+   "description": "List organizations for the realm, optionally filtered by search criteria.",
+   "name": "list_organizations",
+   "path": "/admin/realms/{realm}/organizations",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": [
+    {
+     "description": "Search string filter",
+     "name": "search",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "Pagination offset",
+     "name": "first",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "description": "Maximum results to return",
+     "name": "max",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "description": "Exact match for search",
+     "name": "exact",
+     "required": false,
+     "type": "boolean"
+    }
+   ]
+  }
+ ],
+ "protocol_mappers": [
+  {
+   "description": "Get a protocol mapper for a client by ID.",
+   "name": "get_client_protocol_mapper",
+   "path": "/admin/realms/{realm}/clients/{client_uuid}/protocol-mappers/models/{mapper_id}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Protocol mapper ID",
+     "name": "mapper_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get a protocol mapper for a client scope by ID.",
+   "name": "get_client_scope_protocol_mapper",
+   "path": "/admin/realms/{realm}/client-scopes/{client_scope_id}/protocol-mappers/models/{mapper_id}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client scope ID",
+     "name": "client_scope_id",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Protocol mapper ID",
+     "name": "mapper_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List protocol mappers for a client filtered by protocol.",
+   "name": "list_client_mappers_by_protocol",
+   "path": "/admin/realms/{realm}/clients/{client_uuid}/protocol-mappers/protocol/{protocol}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Protocol name (e.g. openid-connect, saml)",
+     "name": "protocol",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List all protocol mappers for a client.",
+   "name": "list_client_protocol_mappers",
+   "path": "/admin/realms/{realm}/clients/{client_uuid}/protocol-mappers/models",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List protocol mappers for a client scope filtered by protocol.",
+   "name": "list_client_scope_mappers_by_protocol",
+   "path": "/admin/realms/{realm}/client-scopes/{client_scope_id}/protocol-mappers/protocol/{protocol}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client scope ID",
+     "name": "client_scope_id",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Protocol name (e.g. openid-connect, saml)",
+     "name": "protocol",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List all protocol mappers for a client scope.",
+   "name": "list_client_scope_protocol_mappers",
+   "path": "/admin/realms/{realm}/client-scopes/{client_scope_id}/protocol-mappers/models",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client scope ID",
+     "name": "client_scope_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  }
+ ],
+ "realms": [
+  {
+   "description": "Get client session stats for the realm.",
+   "name": "get_client_session_stats",
+   "path": "/admin/realms/{realm}/client-session-stats",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get a group by its path.",
+   "name": "get_group_by_path",
+   "path": "/admin/realms/{realm}/group-by-path/{path}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Group path",
+     "name": "path",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get a realm by name.",
+   "name": "get_realm",
+   "path": "/admin/realms/{realm}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get the events configuration for the realm.",
+   "name": "get_realm_events_config",
+   "path": "/admin/realms/{realm}/events/config",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get a specific localization text by locale and key.",
+   "name": "get_realm_localization_text",
+   "path": "/admin/realms/{realm}/localization/{locale}/{key}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Locale code",
+     "name": "locale",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Localization key",
+     "name": "key",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get all localization texts for a locale in the realm.",
+   "name": "get_realm_localization_texts",
+   "path": "/admin/realms/{realm}/localization/{locale}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Locale code",
+     "name": "locale",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": [
+    {
+     "description": "If true, fall back to the realm default locale",
+     "name": "useRealmDefaultLocaleFallback",
+     "required": false,
+     "type": "boolean"
+    }
+   ]
+  },
+  {
+   "description": "Get users management permissions for the realm.",
+   "name": "get_users_management_permissions",
+   "path": "/admin/realms/{realm}/users-management-permissions",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List admin events for the realm.",
+   "name": "list_admin_events",
+   "path": "/admin/realms/{realm}/admin-events",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": [
+    {
+     "description": "Operation types to filter by",
+     "name": "operationTypes",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "Auth realm to filter by",
+     "name": "authRealm",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "Auth client to filter by",
+     "name": "authClient",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "Auth user to filter by",
+     "name": "authUser",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "Auth IP address to filter by",
+     "name": "authIpAddress",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "Resource path to filter by",
+     "name": "resourcePath",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "Date from (inclusive)",
+     "name": "dateFrom",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "Date to (inclusive)",
+     "name": "dateTo",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "Pagination offset",
+     "name": "first",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "description": "Maximum results size",
+     "name": "max",
+     "required": false,
+     "type": "integer"
+    }
+   ]
+  },
+  {
+   "description": "List credential registrators for the realm.",
+   "name": "list_credential_registrators",
+   "path": "/admin/realms/{realm}/credential-registrators",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List default default client scopes for the realm.",
+   "name": "list_default_default_client_scopes",
+   "path": "/admin/realms/{realm}/default-default-client-scopes",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List default groups for the realm.",
+   "name": "list_default_groups",
+   "path": "/admin/realms/{realm}/default-groups",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List default optional client scopes for the realm.",
+   "name": "list_default_optional_client_scopes",
+   "path": "/admin/realms/{realm}/default-optional-client-scopes",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List events for the realm.",
+   "name": "list_realm_events",
+   "path": "/admin/realms/{realm}/events",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": [
+    {
+     "description": "Event type to filter by",
+     "name": "type",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "Client to filter by",
+     "name": "client",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "User to filter by",
+     "name": "user",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "Date from (inclusive)",
+     "name": "dateFrom",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "Date to (inclusive)",
+     "name": "dateTo",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "IP address to filter by",
+     "name": "ipAddress",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "Pagination offset",
+     "name": "first",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "description": "Maximum results size",
+     "name": "max",
+     "required": false,
+     "type": "integer"
+    }
+   ]
+  },
+  {
+   "description": "List all locales that have localization texts configured for the realm.",
+   "name": "list_realm_localization_locales",
+   "path": "/admin/realms/{realm}/localization",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List all realms accessible to the caller.",
+   "name": "list_realms",
+   "path": "/admin/realms",
+   "path_params": [],
+   "query_params": [
+    {
+     "description": "If true, return brief representation",
+     "name": "briefRepresentation",
+     "required": false,
+     "type": "boolean"
+    }
+   ]
+  }
+ ],
+ "roles": [
+  {
+   "description": "Get a client role by name.",
+   "name": "get_client_role",
+   "path": "/admin/realms/{realm}/clients/{client_uuid}/roles/{role_name}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Role name",
+     "name": "role_name",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get client-level composites of a client role for a specific target client.",
+   "name": "get_client_role_client_composites",
+   "path": "/admin/realms/{realm}/clients/{client_uuid}/roles/{role_name}/composites/clients/{target_client_uuid}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Role name",
+     "name": "role_name",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Target client UUID for composite roles",
+     "name": "target_client_uuid",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get composites of a client role.",
+   "name": "get_client_role_composites",
+   "path": "/admin/realms/{realm}/clients/{client_uuid}/roles/{role_name}/composites",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Role name",
+     "name": "role_name",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get management permissions for a client role.",
+   "name": "get_client_role_permissions",
+   "path": "/admin/realms/{realm}/clients/{client_uuid}/roles/{role_name}/management/permissions",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Role name",
+     "name": "role_name",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get realm-level composites of a client role.",
+   "name": "get_client_role_realm_composites",
+   "path": "/admin/realms/{realm}/clients/{client_uuid}/roles/{role_name}/composites/realm",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Role name",
+     "name": "role_name",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get a realm role by name.",
+   "name": "get_realm_role",
+   "path": "/admin/realms/{realm}/roles/{role_name}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Role name",
+     "name": "role_name",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get client-level composites of a realm role for a specific client.",
+   "name": "get_realm_role_client_composites",
+   "path": "/admin/realms/{realm}/roles/{role_name}/composites/clients/{client_uuid}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Role name",
+     "name": "role_name",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get composites of a realm role.",
+   "name": "get_realm_role_composites",
+   "path": "/admin/realms/{realm}/roles/{role_name}/composites",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Role name",
+     "name": "role_name",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get management permissions for a realm role.",
+   "name": "get_realm_role_permissions",
+   "path": "/admin/realms/{realm}/roles/{role_name}/management/permissions",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Role name",
+     "name": "role_name",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get realm-level composites of a realm role.",
+   "name": "get_realm_role_realm_composites",
+   "path": "/admin/realms/{realm}/roles/{role_name}/composites/realm",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Role name",
+     "name": "role_name",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List groups that have the specified client role.",
+   "name": "list_client_role_groups",
+   "path": "/admin/realms/{realm}/clients/{client_uuid}/roles/{role_name}/groups",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Role name",
+     "name": "role_name",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": [
+    {
+     "description": "Pagination offset",
+     "name": "first",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "description": "Maximum results size",
+     "name": "max",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "description": "If true, return brief representation",
+     "name": "briefRepresentation",
+     "required": false,
+     "type": "boolean"
+    }
+   ]
+  },
+  {
+   "description": "List users that have the specified client role.",
+   "name": "list_client_role_users",
+   "path": "/admin/realms/{realm}/clients/{client_uuid}/roles/{role_name}/users",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Role name",
+     "name": "role_name",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": [
+    {
+     "description": "Pagination offset",
+     "name": "first",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "description": "Maximum results size",
+     "name": "max",
+     "required": false,
+     "type": "integer"
+    }
+   ]
+  },
+  {
+   "description": "List all roles for a client.",
+   "name": "list_client_roles",
+   "path": "/admin/realms/{realm}/clients/{client_uuid}/roles",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": [
+    {
+     "description": "Search string for role name",
+     "name": "search",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "Pagination offset",
+     "name": "first",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "description": "Maximum results size",
+     "name": "max",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "description": "If true, return brief representation",
+     "name": "briefRepresentation",
+     "required": false,
+     "type": "boolean"
+    }
+   ]
+  },
+  {
+   "description": "List groups that have the specified realm role.",
+   "name": "list_realm_role_groups",
+   "path": "/admin/realms/{realm}/roles/{role_name}/groups",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Role name",
+     "name": "role_name",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": [
+    {
+     "description": "Pagination offset",
+     "name": "first",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "description": "Maximum results size",
+     "name": "max",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "description": "If true, return brief representation",
+     "name": "briefRepresentation",
+     "required": false,
+     "type": "boolean"
+    }
+   ]
+  },
+  {
+   "description": "List users that have the specified realm role.",
+   "name": "list_realm_role_users",
+   "path": "/admin/realms/{realm}/roles/{role_name}/users",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Role name",
+     "name": "role_name",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": [
+    {
+     "description": "Pagination offset",
+     "name": "first",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "description": "Maximum results size",
+     "name": "max",
+     "required": false,
+     "type": "integer"
+    }
+   ]
+  },
+  {
+   "description": "List all roles for the realm.",
+   "name": "list_realm_roles",
+   "path": "/admin/realms/{realm}/roles",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": [
+    {
+     "description": "Search string for role name",
+     "name": "search",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "Pagination offset",
+     "name": "first",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "description": "Maximum results size",
+     "name": "max",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "description": "If true, return brief representation",
+     "name": "briefRepresentation",
+     "required": false,
+     "type": "boolean"
+    }
+   ]
+  }
+ ],
+ "roles_by_id": [
+  {
+   "description": "Get a role by ID.",
+   "name": "get_role_by_id",
+   "path": "/admin/realms/{realm}/roles-by-id/{role_id}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Role ID",
+     "name": "role_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get client-level composites of a role by ID for a specific client.",
+   "name": "get_role_by_id_client_composites",
+   "path": "/admin/realms/{realm}/roles-by-id/{role_id}/composites/clients/{client_uuid}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Role ID",
+     "name": "role_id",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get composites of a role by ID.",
+   "name": "get_role_by_id_composites",
+   "path": "/admin/realms/{realm}/roles-by-id/{role_id}/composites",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Role ID",
+     "name": "role_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get management permissions for a role by ID.",
+   "name": "get_role_by_id_permissions",
+   "path": "/admin/realms/{realm}/roles-by-id/{role_id}/management/permissions",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Role ID",
+     "name": "role_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get realm-level composites of a role by ID.",
+   "name": "get_role_by_id_realm_composites",
+   "path": "/admin/realms/{realm}/roles-by-id/{role_id}/composites/realm",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Role ID",
+     "name": "role_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  }
+ ],
+ "scope_mappings": [
+  {
+   "description": "Get realm-level roles available to add to a client's scope.",
+   "name": "get_available_client_realm_scope_mappings",
+   "path": "/admin/realms/{realm}/clients/{client_uuid}/scope-mappings/realm/available",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get available client-level roles that can be added to a client scope's scope.",
+   "name": "get_available_client_scope_client_scope_mappings",
+   "path": "/admin/realms/{realm}/client-scopes/{client_scope_id}/scope-mappings/clients/{client_uuid}/available",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client scope ID",
+     "name": "client_scope_id",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get realm-level roles available to add to a client scope's scope.",
+   "name": "get_available_client_scope_realm_scope_mappings",
+   "path": "/admin/realms/{realm}/client-scopes/{client_scope_id}/scope-mappings/realm/available",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client scope ID",
+     "name": "client_scope_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get realm-level roles available to map to a group.",
+   "name": "get_available_group_realm_roles",
+   "path": "/admin/realms/{realm}/groups/{group_id}/role-mappings/realm/available",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Group ID",
+     "name": "group_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get realm-level roles available to map to a user.",
+   "name": "get_available_user_realm_roles",
+   "path": "/admin/realms/{realm}/users/{user_id}/role-mappings/realm/available",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "User ID",
+     "name": "user_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get realm-level roles associated with a client's scope.",
+   "name": "get_client_realm_scope_mappings",
+   "path": "/admin/realms/{realm}/clients/{client_uuid}/scope-mappings/realm",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get client-level roles associated with a client scope's scope.",
+   "name": "get_client_scope_client_scope_mappings",
+   "path": "/admin/realms/{realm}/client-scopes/{client_scope_id}/scope-mappings/clients/{client_uuid}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client scope ID",
+     "name": "client_scope_id",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get all scope mappings for a client.",
+   "name": "get_client_scope_mappings_all",
+   "path": "/admin/realms/{realm}/clients/{client_uuid}/scope-mappings",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get realm-level roles associated with a client scope's scope.",
+   "name": "get_client_scope_realm_scope_mappings",
+   "path": "/admin/realms/{realm}/client-scopes/{client_scope_id}/scope-mappings/realm",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client scope ID",
+     "name": "client_scope_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get all scope mappings for a client scope.",
+   "name": "get_client_scope_scope_mappings",
+   "path": "/admin/realms/{realm}/client-scopes/{client_scope_id}/scope-mappings",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client scope ID",
+     "name": "client_scope_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get effective (composite) realm-level roles for a client's scope.",
+   "name": "get_effective_client_realm_scope_mappings",
+   "path": "/admin/realms/{realm}/clients/{client_uuid}/scope-mappings/realm/composite",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get effective (composite) client-level roles for a client scope's scope.",
+   "name": "get_effective_client_scope_client_scope_mappings",
+   "path": "/admin/realms/{realm}/client-scopes/{client_scope_id}/scope-mappings/clients/{client_uuid}/composite",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client scope ID",
+     "name": "client_scope_id",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get effective (composite) realm-level roles for a client scope's scope.",
+   "name": "get_effective_client_scope_realm_scope_mappings",
+   "path": "/admin/realms/{realm}/client-scopes/{client_scope_id}/scope-mappings/realm/composite",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client scope ID",
+     "name": "client_scope_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get effective (composite) realm-level role mappings for a group.",
+   "name": "get_effective_group_realm_role_mappings",
+   "path": "/admin/realms/{realm}/groups/{group_id}/role-mappings/realm/composite",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Group ID",
+     "name": "group_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get effective (composite) realm-level role mappings for a user.",
+   "name": "get_effective_user_realm_role_mappings",
+   "path": "/admin/realms/{realm}/users/{user_id}/role-mappings/realm/composite",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "User ID",
+     "name": "user_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get realm-level role mappings for a group.",
+   "name": "get_group_realm_role_mappings",
+   "path": "/admin/realms/{realm}/groups/{group_id}/role-mappings/realm",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Group ID",
+     "name": "group_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get all role mappings for a group.",
+   "name": "get_group_role_mappings",
+   "path": "/admin/realms/{realm}/groups/{group_id}/role-mappings",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Group ID",
+     "name": "group_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get realm-level role mappings for a user.",
+   "name": "get_user_realm_role_mappings",
+   "path": "/admin/realms/{realm}/users/{user_id}/role-mappings/realm",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "User ID",
+     "name": "user_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "Get all role mappings for a user.",
+   "name": "get_user_role_mappings",
+   "path": "/admin/realms/{realm}/users/{user_id}/role-mappings",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "User ID",
+     "name": "user_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  }
+ ],
+ "users": [
+  {
+   "description": "Get the number of groups a user belongs to.",
+   "name": "count_user_groups",
+   "path": "/admin/realms/{realm}/users/{user_id}/groups/count",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "User ID",
+     "name": "user_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": [
+    {
+     "description": "Search string for group name",
+     "name": "search",
+     "required": false,
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "description": "Get the number of users in the realm matching the given criteria.",
+   "name": "count_users",
+   "path": "/admin/realms/{realm}/users/count",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": [
+    {
+     "description": "Search string for users",
+     "name": "search",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "Email filter",
+     "name": "email",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "Email verified filter",
+     "name": "emailVerified",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "description": "Enabled filter",
+     "name": "enabled",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "description": "First name filter",
+     "name": "firstName",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "Last name filter",
+     "name": "lastName",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "Username filter",
+     "name": "username",
+     "required": false,
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "description": "Get a user by ID.",
+   "name": "get_user",
+   "path": "/admin/realms/{realm}/users/{user_id}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "User ID",
+     "name": "user_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": [
+    {
+     "description": "Include user profile metadata",
+     "name": "userProfileMetadata",
+     "required": false,
+     "type": "boolean"
+    }
+   ]
+  },
+  {
+   "description": "Get the user profile configuration for the realm.",
+   "name": "get_user_profile",
+   "path": "/admin/realms/{realm}/users/profile",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List configured user storage credential types for a user.",
+   "name": "list_user_configured_credential_types",
+   "path": "/admin/realms/{realm}/users/{user_id}/configured-user-storage-credential-types",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "User ID",
+     "name": "user_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List consents granted by a user.",
+   "name": "list_user_consents",
+   "path": "/admin/realms/{realm}/users/{user_id}/consents",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "User ID",
+     "name": "user_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List credentials for a user.",
+   "name": "list_user_credentials",
+   "path": "/admin/realms/{realm}/users/{user_id}/credentials",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "User ID",
+     "name": "user_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List federated identities for a user.",
+   "name": "list_user_federated_identities",
+   "path": "/admin/realms/{realm}/users/{user_id}/federated-identity",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "User ID",
+     "name": "user_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List groups that a user belongs to.",
+   "name": "list_user_groups",
+   "path": "/admin/realms/{realm}/users/{user_id}/groups",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "User ID",
+     "name": "user_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": [
+    {
+     "description": "Search string for group name",
+     "name": "search",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "Pagination offset",
+     "name": "first",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "description": "Maximum results size",
+     "name": "max",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "description": "If true, return brief representation",
+     "name": "briefRepresentation",
+     "required": false,
+     "type": "boolean"
+    }
+   ]
+  },
+  {
+   "description": "List offline sessions for a user and client.",
+   "name": "list_user_offline_sessions",
+   "path": "/admin/realms/{realm}/users/{user_id}/offline-sessions/{client_uuid}",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "User ID",
+     "name": "user_id",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "Client UUID",
+     "name": "client_uuid",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List sessions for a user.",
+   "name": "list_user_sessions",
+   "path": "/admin/realms/{realm}/users/{user_id}/sessions",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "description": "User ID",
+     "name": "user_id",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": []
+  },
+  {
+   "description": "List users in the realm, with optional filtering.",
+   "name": "list_users",
+   "path": "/admin/realms/{realm}/users",
+   "path_params": [
+    {
+     "description": "Realm name",
+     "name": "realm",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "query_params": [
+    {
+     "description": "Search string for users",
+     "name": "search",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "Email filter",
+     "name": "email",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "Email verified filter",
+     "name": "emailVerified",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "description": "Enabled filter",
+     "name": "enabled",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "description": "If true, search is exact match",
+     "name": "exact",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "description": "Pagination offset",
+     "name": "first",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "description": "First name filter",
+     "name": "firstName",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "Identity provider alias filter",
+     "name": "idpAlias",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "Identity provider user ID filter",
+     "name": "idpUserId",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "Last name filter",
+     "name": "lastName",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "Maximum results size",
+     "name": "max",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "description": "Custom query for searching users",
+     "name": "q",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "Username filter",
+     "name": "username",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "description": "If true, return brief representation",
+     "name": "briefRepresentation",
+     "required": false,
+     "type": "boolean"
+    }
+   ]
+  }
+ ]
+}

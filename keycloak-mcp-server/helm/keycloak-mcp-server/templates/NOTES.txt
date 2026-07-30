@@ -1,0 +1,48 @@
+{{ .Chart.Name }} {{ .Chart.AppVersion }} deployed as {{ include "kcmcp.fullname" . }}.
+
+MCP endpoint (in-cluster):
+  http://{{ include "kcmcp.fullname" . }}:{{ .Values.server.port }}{{ .Values.server.path }}
+{{- if .Values.route.enabled }}
+Route:
+  https://{{ .Values.route.host | default "<assigned by OpenShift>" }}{{ .Values.server.path }}
+{{- end }}
+
+This server never writes to Keycloak: the Admin API client is GET-only and every
+change is proposed as a Terraform pull request. Give its service account view-*
+roles only.
+
+Check it is wired up correctly by calling the keycloak_health tool, which reports
+the realms the service account can actually see.
+
+{{- if not .Values.keycloak.verifyTls }}
+
+WARNING: keycloak.verifyTls is false — RHBK's identity is not verified.
+Set caBundleContents to your internal CA instead.
+{{- end }}
+{{- if .Values.keycloak.allowSecretReads }}
+
+WARNING: keycloak.allowSecretReads is true — client secrets and user credentials
+can be read into the model's context and transcripts.
+{{- end }}
+{{- if and .Values.route.enabled (not .Values.route.authenticatedByProxy) }}
+
+WARNING: the Route is exposed and route.authenticatedByProxy is false.
+This chart's Route does no authentication — anyone who can reach
+  {{ .Values.route.host | default "<assigned hostname>" }}
+can call every registered tool.{{ if .Values.writes.enabled }} Write gates are OPEN on this deployment.{{ end }}
+Put an authenticating proxy in front, or set route.enabled=false and use
+in-cluster access only.
+{{- end }}
+{{- if .Values.writes.enabled }}
+
+WARNING: writes.enabled is true. Namespaces open:
+{{- range $ns := list "realm" "user" "group" "client" "role" "idp" "auth" "session" "authz" }}
+{{- if index $.Values.writes $ns }} {{ $ns }}{{ end }}
+{{- end }}
+Direct writes bypass the Terraform/GitOps boundary and are reverted by the next
+apply for resources Terraform owns.
+{{- end }}
+{{- if not .Values.terraform.repoUrl }}
+
+NOTE: terraform.repoUrl is unset, so the pull-request (write) tools will fail.
+{{- end }}

@@ -1,0 +1,11 @@
+{{- if .Values.caBundleContents }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "kcmcp.fullname" . }}-ca
+  labels:
+    {{- include "kcmcp.labels" . | nindent 4 }}
+data:
+  internal-ca.pem: |
+    {{- .Values.caBundleContents | nindent 4 }}
+{{- end }}

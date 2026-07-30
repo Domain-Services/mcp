@@ -1,0 +1,49 @@
+# Secrets / local environment (never commit real credentials)
+.env
+.env.*
+!.env.example
+
+# Python virtual environment
+venv/
+.venv/
+env/
+
+# Compiled Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Test caches and coverage artifacts
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+junit.xml
+report.xml
+
+# Linter caches
+.ruff_cache/
+
+# Distribution / packaging
+*.egg-info/
+dist/
+build/
+
+# Editor / IDE artifacts
+.DS_Store
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# macOS zip artifacts
+__MACOSX/
+
+# Generated XML deployment artefacts (produced by scripts/gpo_convert.py)
+# These are CI-only artefacts and are never committed to the repository
+generated/
+
+tests/e2e/.work/
+tests/e2e/.tfcache/
+.coverage

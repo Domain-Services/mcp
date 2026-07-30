@@ -1,0 +1,16 @@
+.git
+.gitignore
+tests
+docs
+helm
+deploy
+scripts
+venv
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+.env
+*.tgz
+.DS_Store

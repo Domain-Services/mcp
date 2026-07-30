@@ -1,0 +1,13 @@
+# Users normally arrive from an IdP or user federation; Terraform-managed users
+# are for break-glass and service identities. No credentials here on purpose:
+# a password in Git is a password in every clone and every CI log.
+resource "keycloak_user" "{{ username }}" {
+  realm_id   = "{{ realm }}"
+  username   = "{{ username }}"
+  email      = "{{ email }}"
+  first_name = "{{ first_name }}"
+  last_name  = "{{ last_name }}"
+  enabled    = true
+
+  email_verified = false
+}

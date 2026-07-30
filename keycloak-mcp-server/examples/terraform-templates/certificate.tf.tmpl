@@ -1,0 +1,11 @@
+# Realm signing key. Raise `priority` above the existing provider to rotate:
+# the new key signs, the old one stays for verification until removed.
+resource "keycloak_realm_keystore_rsa_generated" "{{ keystore_name }}" {
+  name      = "{{ keystore_name }}"
+  realm_id  = "{{ realm }}"
+  enabled   = true
+  active    = true
+  key_size  = {{ key_size }}
+  priority  = {{ priority }}
+  algorithm = "RS256"
+}

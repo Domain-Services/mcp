@@ -1,0 +1,29 @@
+# Authorization services: resource + policy + permission for one protected API.
+# Requires the client to have authorization_enabled = true.
+resource "keycloak_openid_client_authorization_resource" "{{ resource_name }}" {
+  resource_server_id = "{{ resource_server_id }}"
+  realm_id           = "{{ realm }}"
+  name               = "{{ resource_name }}"
+  uris               = ["{{ uri }}"]
+}
+
+resource "keycloak_openid_client_role_policy" "{{ resource_name }}_policy" {
+  resource_server_id = "{{ resource_server_id }}"
+  realm_id           = "{{ realm }}"
+  name               = "{{ resource_name }}-policy"
+  decision_strategy  = "UNANIMOUS"
+  logic              = "POSITIVE"
+
+  role {
+    id       = "{{ role_id }}"
+    required = false
+  }
+}
+
+resource "keycloak_openid_client_authorization_permission" "{{ resource_name }}_permission" {
+  resource_server_id = "{{ resource_server_id }}"
+  realm_id           = "{{ realm }}"
+  name               = "{{ resource_name }}-permission"
+  policies           = [keycloak_openid_client_role_policy.{{ resource_name }}_policy.id]
+  resources          = [keycloak_openid_client_authorization_resource.{{ resource_name }}.id]
+}

@@ -1,0 +1,837 @@
+{
+ "profile": "writes-all",
+ "total_tokens": 11207,
+ "total_bytes": 44735,
+ "tools": [
+  {
+   "name": "propose_change",
+   "bytes": 1781,
+   "tokens": 446,
+   "desc_tokens": 60,
+   "schema_tokens": 328,
+   "params": 9,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "pull-request",
+    "terraform"
+   ]
+  },
+  {
+   "name": "propose_deletion",
+   "bytes": 1594,
+   "tokens": 399,
+   "desc_tokens": 69,
+   "schema_tokens": 271,
+   "params": 8,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "destructive",
+    "pull-request",
+    "terraform"
+   ]
+  },
+  {
+   "name": "create_client",
+   "bytes": 1038,
+   "tokens": 260,
+   "desc_tokens": 6,
+   "schema_tokens": 199,
+   "params": 8,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "ns:client",
+    "write"
+   ]
+  },
+  {
+   "name": "reset_user_password",
+   "bytes": 1026,
+   "tokens": 257,
+   "desc_tokens": 36,
+   "schema_tokens": 164,
+   "params": 7,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "destructive",
+    "ns:user",
+    "write"
+   ]
+  },
+  {
+   "name": "list_keycloak_operations",
+   "bytes": 1022,
+   "tokens": 256,
+   "desc_tokens": 107,
+   "schema_tokens": 90,
+   "params": 2,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "keycloak",
+    "read"
+   ]
+  },
+  {
+   "name": "create_identity_provider",
+   "bytes": 1013,
+   "tokens": 254,
+   "desc_tokens": 7,
+   "schema_tokens": 188,
+   "params": 7,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "ns:idp",
+    "write"
+   ]
+  },
+  {
+   "name": "update_required_action",
+   "bytes": 965,
+   "tokens": 242,
+   "desc_tokens": 13,
+   "schema_tokens": 171,
+   "params": 7,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "ns:auth",
+    "write"
+   ]
+  },
+  {
+   "name": "create_authz_permission",
+   "bytes": 956,
+   "tokens": 239,
+   "desc_tokens": 9,
+   "schema_tokens": 172,
+   "params": 7,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "ns:authz",
+    "write"
+   ]
+  },
+  {
+   "name": "export_realm",
+   "bytes": 951,
+   "tokens": 238,
+   "desc_tokens": 56,
+   "schema_tokens": 126,
+   "params": 5,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "ns:realm",
+    "write"
+   ]
+  },
+  {
+   "name": "create_user",
+   "bytes": 929,
+   "tokens": 233,
+   "desc_tokens": 4,
+   "schema_tokens": 174,
+   "params": 8,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "ns:user",
+    "write"
+   ]
+  },
+  {
+   "name": "regenerate_client_secret",
+   "bytes": 924,
+   "tokens": 231,
+   "desc_tokens": 52,
+   "schema_tokens": 120,
+   "params": 5,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "destructive",
+    "ns:client",
+    "write"
+   ]
+  },
+  {
+   "name": "create_authz_resource",
+   "bytes": 896,
+   "tokens": 224,
+   "desc_tokens": 14,
+   "schema_tokens": 153,
+   "params": 6,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "ns:authz",
+    "write"
+   ]
+  },
+  {
+   "name": "add_client_protocol_mapper",
+   "bytes": 887,
+   "tokens": 222,
+   "desc_tokens": 9,
+   "schema_tokens": 155,
+   "params": 5,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "ns:client",
+    "write"
+   ]
+  },
+  {
+   "name": "remove_user_realm_roles",
+   "bytes": 858,
+   "tokens": 215,
+   "desc_tokens": 8,
+   "schema_tokens": 149,
+   "params": 6,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "destructive",
+    "ns:user",
+    "write"
+   ]
+  },
+  {
+   "name": "add_user_realm_roles",
+   "bytes": 845,
+   "tokens": 212,
+   "desc_tokens": 7,
+   "schema_tokens": 147,
+   "params": 5,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "ns:user",
+    "write"
+   ]
+  },
+  {
+   "name": "keycloak_read",
+   "bytes": 831,
+   "tokens": 208,
+   "desc_tokens": 51,
+   "schema_tokens": 101,
+   "params": 2,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "keycloak",
+    "read"
+   ]
+  },
+  {
+   "name": "add_realm_role_composites",
+   "bytes": 822,
+   "tokens": 206,
+   "desc_tokens": 14,
+   "schema_tokens": 133,
+   "params": 5,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "ns:role",
+    "write"
+   ]
+  },
+  {
+   "name": "delete_authz_resource",
+   "bytes": 823,
+   "tokens": 206,
+   "desc_tokens": 9,
+   "schema_tokens": 141,
+   "params": 6,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "destructive",
+    "ns:authz",
+    "write"
+   ]
+  },
+  {
+   "name": "add_group_realm_roles",
+   "bytes": 804,
+   "tokens": 201,
+   "desc_tokens": 12,
+   "schema_tokens": 133,
+   "params": 5,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "ns:group",
+    "write"
+   ]
+  },
+  {
+   "name": "create_realm",
+   "bytes": 787,
+   "tokens": 197,
+   "desc_tokens": 4,
+   "schema_tokens": 138,
+   "params": 5,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "ns:realm",
+    "write"
+   ]
+  },
+  {
+   "name": "update_user",
+   "bytes": 785,
+   "tokens": 197,
+   "desc_tokens": 7,
+   "schema_tokens": 135,
+   "params": 5,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "ns:user",
+    "write"
+   ]
+  },
+  {
+   "name": "remove_user_from_group",
+   "bytes": 784,
+   "tokens": 196,
+   "desc_tokens": 7,
+   "schema_tokens": 132,
+   "params": 6,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "destructive",
+    "ns:user",
+    "write"
+   ]
+  },
+  {
+   "name": "update_client",
+   "bytes": 783,
+   "tokens": 196,
+   "desc_tokens": 8,
+   "schema_tokens": 133,
+   "params": 5,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "ns:client",
+    "write"
+   ]
+  },
+  {
+   "name": "create_client_role",
+   "bytes": 779,
+   "tokens": 195,
+   "desc_tokens": 7,
+   "schema_tokens": 132,
+   "params": 6,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "ns:role",
+    "write"
+   ]
+  },
+  {
+   "name": "delete_client",
+   "bytes": 762,
+   "tokens": 191,
+   "desc_tokens": 16,
+   "schema_tokens": 120,
+   "params": 5,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "destructive",
+    "ns:client",
+    "write"
+   ]
+  },
+  {
+   "name": "set_user_enabled",
+   "bytes": 751,
+   "tokens": 188,
+   "desc_tokens": 16,
+   "schema_tokens": 116,
+   "params": 5,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "ns:user",
+    "write"
+   ]
+  },
+  {
+   "name": "logout_user_sessions",
+   "bytes": 752,
+   "tokens": 188,
+   "desc_tokens": 16,
+   "schema_tokens": 116,
+   "params": 5,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "destructive",
+    "ns:session",
+    "write"
+   ]
+  },
+  {
+   "name": "add_client_default_scope",
+   "bytes": 746,
+   "tokens": 187,
+   "desc_tokens": 14,
+   "schema_tokens": 115,
+   "params": 5,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "ns:client",
+    "write"
+   ]
+  },
+  {
+   "name": "delete_identity_provider",
+   "bytes": 747,
+   "tokens": 187,
+   "desc_tokens": 17,
+   "schema_tokens": 112,
+   "params": 5,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "destructive",
+    "ns:idp",
+    "write"
+   ]
+  },
+  {
+   "name": "delete_authentication_flow",
+   "bytes": 748,
+   "tokens": 187,
+   "desc_tokens": 16,
+   "schema_tokens": 113,
+   "params": 5,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "destructive",
+    "ns:auth",
+    "write"
+   ]
+  },
+  {
+   "name": "delete_user_session",
+   "bytes": 745,
+   "tokens": 187,
+   "desc_tokens": 7,
+   "schema_tokens": 123,
+   "params": 5,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "destructive",
+    "ns:session",
+    "write"
+   ]
+  },
+  {
+   "name": "update_realm",
+   "bytes": 743,
+   "tokens": 186,
+   "desc_tokens": 7,
+   "schema_tokens": 124,
+   "params": 4,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "ns:realm",
+    "write"
+   ]
+  },
+  {
+   "name": "delete_realm_role",
+   "bytes": 742,
+   "tokens": 186,
+   "desc_tokens": 18,
+   "schema_tokens": 112,
+   "params": 5,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "destructive",
+    "ns:role",
+    "write"
+   ]
+  },
+  {
+   "name": "add_identity_provider_mapper",
+   "bytes": 742,
+   "tokens": 186,
+   "desc_tokens": 10,
+   "schema_tokens": 117,
+   "params": 5,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "ns:idp",
+    "write"
+   ]
+  },
+  {
+   "name": "clear_user_brute_force",
+   "bytes": 741,
+   "tokens": 186,
+   "desc_tokens": 13,
+   "schema_tokens": 116,
+   "params": 5,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "destructive",
+    "ns:session",
+    "write"
+   ]
+  },
+  {
+   "name": "update_identity_provider",
+   "bytes": 737,
+   "tokens": 185,
+   "desc_tokens": 7,
+   "schema_tokens": 119,
+   "params": 5,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "ns:idp",
+    "write"
+   ]
+  },
+  {
+   "name": "delete_group",
+   "bytes": 733,
+   "tokens": 184,
+   "desc_tokens": 15,
+   "schema_tokens": 114,
+   "params": 5,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "destructive",
+    "ns:group",
+    "write"
+   ]
+  },
+  {
+   "name": "create_subgroup",
+   "bytes": 726,
+   "tokens": 182,
+   "desc_tokens": 12,
+   "schema_tokens": 114,
+   "params": 5,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "ns:group",
+    "write"
+   ]
+  },
+  {
+   "name": "import_realm",
+   "bytes": 722,
+   "tokens": 181,
+   "desc_tokens": 15,
+   "schema_tokens": 111,
+   "params": 3,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "ns:realm",
+    "write"
+   ]
+  },
+  {
+   "name": "create_authentication_flow",
+   "bytes": 719,
+   "tokens": 180,
+   "desc_tokens": 10,
+   "schema_tokens": 111,
+   "params": 5,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "ns:auth",
+    "write"
+   ]
+  },
+  {
+   "name": "render_resource_tf",
+   "bytes": 716,
+   "tokens": 179,
+   "desc_tokens": 16,
+   "schema_tokens": 107,
+   "params": 3,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "read",
+    "terraform"
+   ]
+  },
+  {
+   "name": "delete_user",
+   "bytes": 708,
+   "tokens": 177,
+   "desc_tokens": 7,
+   "schema_tokens": 116,
+   "params": 5,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "destructive",
+    "ns:user",
+    "write"
+   ]
+  },
+  {
+   "name": "add_user_to_group",
+   "bytes": 689,
+   "tokens": 173,
+   "desc_tokens": 6,
+   "schema_tokens": 111,
+   "params": 5,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "ns:user",
+    "write"
+   ]
+  },
+  {
+   "name": "create_realm_role",
+   "bytes": 688,
+   "tokens": 172,
+   "desc_tokens": 5,
+   "schema_tokens": 111,
+   "params": 5,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "ns:role",
+    "write"
+   ]
+  },
+  {
+   "name": "logout_all_realm_sessions",
+   "bytes": 685,
+   "tokens": 172,
+   "desc_tokens": 17,
+   "schema_tokens": 97,
+   "params": 4,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "destructive",
+    "ns:session",
+    "write"
+   ]
+  },
+  {
+   "name": "delete_realm",
+   "bytes": 657,
+   "tokens": 165,
+   "desc_tokens": 13,
+   "schema_tokens": 97,
+   "params": 4,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "destructive",
+    "ns:realm",
+    "write"
+   ]
+  },
+  {
+   "name": "list_untracked_clients",
+   "bytes": 627,
+   "tokens": 157,
+   "desc_tokens": 65,
+   "schema_tokens": 34,
+   "params": 1,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "keycloak",
+    "read",
+    "terraform"
+   ]
+  },
+  {
+   "name": "create_group",
+   "bytes": 610,
+   "tokens": 153,
+   "desc_tokens": 7,
+   "schema_tokens": 91,
+   "params": 4,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "ns:group",
+    "write"
+   ]
+  },
+  {
+   "name": "resolve_client_uuid",
+   "bytes": 526,
+   "tokens": 132,
+   "desc_tokens": 17,
+   "schema_tokens": 58,
+   "params": 2,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "keycloak",
+    "read"
+   ]
+  },
+  {
+   "name": "list_clients",
+   "bytes": 515,
+   "tokens": 129,
+   "desc_tokens": 9,
+   "schema_tokens": 65,
+   "params": 2,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "keycloak",
+    "read"
+   ]
+  },
+  {
+   "name": "find_user",
+   "bytes": 515,
+   "tokens": 129,
+   "desc_tokens": 12,
+   "schema_tokens": 63,
+   "params": 2,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "keycloak",
+    "read"
+   ]
+  },
+  {
+   "name": "get_client",
+   "bytes": 512,
+   "tokens": 128,
+   "desc_tokens": 16,
+   "schema_tokens": 58,
+   "params": 2,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "keycloak",
+    "read"
+   ]
+  },
+  {
+   "name": "list_resource_templates",
+   "bytes": 501,
+   "tokens": 126,
+   "desc_tokens": 50,
+   "schema_tokens": 16,
+   "params": 0,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "read",
+    "terraform"
+   ]
+  },
+  {
+   "name": "describe_resource_template",
+   "bytes": 486,
+   "tokens": 122,
+   "desc_tokens": 15,
+   "schema_tokens": 49,
+   "params": 1,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "read",
+    "terraform"
+   ]
+  },
+  {
+   "name": "list_write_capabilities",
+   "bytes": 451,
+   "tokens": 113,
+   "desc_tokens": 51,
+   "schema_tokens": 16,
+   "params": 0,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "meta",
+    "read"
+   ]
+  },
+  {
+   "name": "sync_terraform_repo",
+   "bytes": 437,
+   "tokens": 110,
+   "desc_tokens": 36,
+   "schema_tokens": 16,
+   "params": 0,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "git",
+    "terraform"
+   ]
+  },
+  {
+   "name": "keycloak_health",
+   "bytes": 349,
+   "tokens": 88,
+   "desc_tokens": 16,
+   "schema_tokens": 16,
+   "params": 0,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "keycloak",
+    "read"
+   ]
+  },
+  {
+   "name": "list_realms",
+   "bytes": 324,
+   "tokens": 81,
+   "desc_tokens": 11,
+   "schema_tokens": 16,
+   "params": 0,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "keycloak",
+    "read"
+   ]
+  }
+ ]
+}

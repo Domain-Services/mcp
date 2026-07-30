@@ -1,0 +1,31 @@
+when:
+  - event: push
+    branch: main
+
+steps:
+  build-keycloak-mcp:
+    image: woodpeckerci/plugin-docker-buildx
+    settings:
+      repo: ${REGISTRY}/keycloak-mcp-server
+      dockerfile: keycloak-mcp-server/Dockerfile
+      context: keycloak-mcp-server
+      tags: [latest, "${CI_COMMIT_SHA:0:8}"]
+      registry: ${REGISTRY}
+      username: { from_secret: registry_user }
+      password: { from_secret: registry_password }
+    when:
+      path: "keycloak-mcp-server/**"
+
+  build-winfra-mcp:
+    image: woodpeckerci/plugin-docker-buildx
+    settings:
+      repo: ${REGISTRY}/winfra-mcp-server
+      dockerfile: winfra-mcp-server/Dockerfile
+      context: winfra-mcp-server
+      platforms: linux/amd64
+      tags: [latest, "${CI_COMMIT_SHA:0:8}"]
+      registry: ${REGISTRY}
+      username: { from_secret: registry_user }
+      password: { from_secret: registry_password }
+    when:
+      path: "winfra-mcp-server/**"

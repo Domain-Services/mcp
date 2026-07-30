@@ -1,0 +1,59 @@
+steps:
+  yaml-validate:
+    image: python:3.11
+    commands:
+      - pip install pyyaml
+      - python scripts/gpo_validate_yaml.py --root .
+
+  yaml-whatif:
+    image: python:3.11
+    commands:
+      - pip install -e . pyyaml
+      - python scripts/gpo_whatif.py --root . --format yaml
+    when:
+      - event: pull_request
+
+  yaml-to-xml:
+    image: python:3.11
+    commands:
+      - pip install pyyaml
+      - python scripts/gpo_convert.py --root . --out generated/
+      # The downstream GPO apply step reads XML artefacts from generated/
+      # These artefacts are never committed to the repository
+    when:
+      - event: push
+        branch: main
+
+  lint:
+    image: python:3.11
+    commands:
+      - pip install ruff
+      - ruff check app/ tests/ scripts/
+
+  tests:
+    image: python:3.11
+    commands:
+      - pip install -e .[dev]
+      - pytest -q --tb=short --cov=app --cov-report=term-missing --cov-fail-under=60
+
+  # Build (and, on main, push) the image the Helm chart deploys. Without this
+  # step nothing in the repo produced winfra-mcp-server:<tag> and `helm install`
+  # pulled a nonexistent image. Registry/credentials come from repo secrets.
+  build-image:
+    image: woodpeckerci/plugin-docker-buildx
+    settings:
+      repo: ${DOCKER_REPO}
+      tags: ${CI_COMMIT_TAG:-latest}
+      platforms: linux/amd64
+      dockerfile: Dockerfile
+      registry: ${DOCKER_REGISTRY}
+      username:
+        from_secret: docker_username
+      password:
+        from_secret: docker_password
+      dry_run: ${CI_PIPELINE_EVENT != "push"}   # build-only on PRs, push on main/tags
+    when:
+      - event: [push, tag]
+
+when:
+  - event: [pull_request, push, tag]

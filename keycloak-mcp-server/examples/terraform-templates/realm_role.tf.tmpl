@@ -1,0 +1,5 @@
+resource "keycloak_role" "{{ role_name }}" {
+  realm_id    = "{{ realm }}"
+  name        = "{{ role_name }}"
+  description = "{{ description }}"
+}

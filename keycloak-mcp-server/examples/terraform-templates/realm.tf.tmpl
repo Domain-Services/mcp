@@ -1,0 +1,25 @@
+resource "keycloak_realm" "{{ realm_name }}" {
+  realm             = "{{ realm_name }}"
+  display_name      = "{{ display_name }}"
+  enabled           = true
+  login_theme       = "{{ login_theme }}"
+
+  # Session and token lifetimes are the settings most often argued about in a
+  # PR, so keep them explicit rather than inheriting provider defaults.
+  sso_session_idle_timeout = "{{ sso_session_idle_timeout }}"
+  sso_session_max_lifespan = "{{ sso_session_max_lifespan }}"
+  access_token_lifespan    = "{{ access_token_lifespan }}"
+
+  registration_allowed = false
+  ssl_required         = "external"
+
+  security_defenses {
+    brute_force_detection {
+      permanent_lockout                = false
+      max_login_failures               = 10
+      wait_increment_seconds           = 60
+      max_failure_wait_seconds         = 900
+      failure_reset_time_seconds       = 43200
+    }
+  }
+}

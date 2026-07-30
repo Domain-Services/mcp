@@ -1,0 +1,105 @@
+replicaCount: 1
+
+image:
+  repository: keycloak-mcp-server
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+server:
+  port: 8000
+  path: /mcp
+
+# Read-only connection to RHBK. The service account should hold view-* roles
+# only — never manage-*. clientSecret is stored in a Secret, injected via envFrom.
+keycloak:
+  # Use a pre-created Secret with KEYCLOAK_CLIENT_SECRET/GIT_TOKEN/BITBUCKET_TOKEN
+  # instead of the chart-managed one.
+  existingSecret: ""
+  url: "https://rhbk.example.internal"
+  # Realm holding the service-account client.
+  realm: "master"
+  clientId: "mcp-readonly"
+  clientSecret: ""
+  verifyTls: true
+  # Path to the internal CA bundle, mounted via caBundle below.
+  caBundle: ""
+  timeout: "30"
+  # These endpoints return live credentials into the model's context. Off.
+  allowSecretReads: false
+
+# The Terraform repository is the only write path; the server opens PRs against it.
+terraform:
+  repoUrl: ""
+  repoPath: /data/keycloak-tf
+  templatesDir: templates
+  dirPattern: "{resource_type}s"
+  gitToken: ""
+
+bitbucket:
+  baseUrl: ""
+  projectKey: ""
+  repoSlug: ""
+  token: ""
+
+git:
+  protectedBranches: "main,master,production,prod"
+  defaultTargetBranch: "main"
+  allowedPrTargetBranches: "main"
+  branchPrefix: "keycloak"
+
+# Direct Admin API writes. OFF by default and deliberately so: RHBK is owned by
+# Terraform, and a direct write to a Terraform-managed resource is reverted by
+# the next apply. Open a namespace only for a Keycloak outside GitOps, or for
+# the runtime operations Terraform cannot express (session/user).
+# Any namespace you enable also needs manage-* roles on the service account.
+writes:
+  enabled: false
+  realm: false
+  user: false
+  group: false
+  client: false
+  role: false
+  idp: false
+  auth: false
+  session: false
+  authz: false
+
+# PEM contents of the internal CA that signed RHBK's certificate. When set it is
+# mounted at /etc/pki/ca-trust/internal-ca.pem and KEYCLOAK_CA_BUNDLE points there.
+caBundleContents: ""
+
+# text = readable lines (default). json if your pipeline (Loki/EFK) wants fields.
+logging:
+  format: json
+  level: INFO
+
+maxResults: "500"
+environment: production
+
+# The Route terminates TLS at the edge and forwards to the service. It performs
+# NO authentication: anyone who can reach the hostname can call every registered
+# tool. MCP 2025-11-25 specifies OAuth 2.1 for HTTP transports, which this chart
+# does not implement.
+#
+# Default off. Before enabling, put something in front that authenticates —
+# an oauth-proxy sidecar, ingress mTLS, or an IP allowlist annotation — or keep
+# access in-cluster only and leave this false.
+route:
+  enabled: false
+  host: ""
+  # Set true once an authenticating proxy is in front. Purely an assertion by
+  # the operator; the chart cannot verify it, but it makes the decision explicit
+  # and shows up in `helm get values`.
+  authenticatedByProxy: false
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

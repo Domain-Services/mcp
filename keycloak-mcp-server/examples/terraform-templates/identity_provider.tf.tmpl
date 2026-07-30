@@ -1,0 +1,16 @@
+resource "keycloak_oidc_identity_provider" "{{ alias }}" {
+  realm             = "{{ realm }}"
+  alias             = "{{ alias }}"
+  display_name      = "{{ display_name }}"
+  enabled           = true
+
+  authorization_url = "{{ authorization_url }}"
+  token_url         = "{{ token_url }}"
+  client_id         = "{{ idp_client_id }}"
+  # Never inline a secret. Reference a variable fed from your secret store.
+  client_secret     = var.{{ alias }}_client_secret
+
+  trust_email       = false
+  store_token       = false
+  sync_mode         = "IMPORT"
+}

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: winfra-mcp-server
+description: Winfra MCP server (HTTP mode) - OpenShift compatible
+type: application
+version: 0.3.0
+appVersion: "1.1.1"

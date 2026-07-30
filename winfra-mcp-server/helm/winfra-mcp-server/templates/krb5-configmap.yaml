@@ -1,0 +1,11 @@
+{{- if .Values.krb5Conf }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "gpomcp.fullname" . }}-krb5
+  labels:
+    {{- include "gpomcp.labels" . | nindent 4 }}
+data:
+  krb5.conf: |
+{{ .Values.krb5Conf | indent 4 }}
+{{- end }}

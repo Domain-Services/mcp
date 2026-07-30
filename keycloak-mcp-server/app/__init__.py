@@ -1,0 +1,1 @@
+"""Keycloak (RHBK) MCP server."""

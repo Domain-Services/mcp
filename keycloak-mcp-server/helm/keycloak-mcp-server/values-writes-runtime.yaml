@@ -1,0 +1,30 @@
+# Incident-response profile: enables ONLY the write namespaces whose operations
+# Terraform cannot express, so the GitOps boundary stays intact.
+#
+#   helm upgrade --install keycloak-mcp helm/keycloak-mcp-server \
+#     -f helm/keycloak-mcp-server/values-writes-runtime.yaml \
+#     --set keycloak.url=... --set keycloak.clientSecret=...
+#
+# The service account needs manage-users on top of its view-* roles. It is no
+# longer read-only; scope it to the realms that actually need incident response.
+#
+# What this turns on:
+#   session - logout_user_sessions, delete_user_session,
+#             logout_all_realm_sessions, clear_user_brute_force
+#   user    - reset_user_password, set_user_enabled, user CRUD,
+#             role grant/revoke, group add/remove
+#
+# What it deliberately leaves off: realm, client, role, idp, auth, authz.
+# Those are configuration; changing them directly is drift that the next
+# `terraform apply` reverts. Use propose_change for them.
+writes:
+  enabled: true
+  session: true
+  user: true
+  realm: false
+  group: false
+  client: false
+  role: false
+  idp: false
+  auth: false
+  authz: false

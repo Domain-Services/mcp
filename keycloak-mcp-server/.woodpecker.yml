@@ -1,0 +1,30 @@
+steps:
+  lint:
+    image: python:3.11
+    commands:
+      - pip install ruff
+      - ruff check app/ tests/
+
+  tests:
+    image: python:3.11
+    commands:
+      - pip install -e .[dev]
+      - pytest -q --tb=short --cov=app --cov-report=term-missing --cov-fail-under=60
+
+  # The catalog is data extracted from the Keycloak Admin API surface. These
+  # checks are cheap and catch the failure modes that data has already shown:
+  # a write endpoint smuggled in, or a snake_case query param Keycloak ignores.
+  catalog-integrity:
+    image: python:3.11
+    commands:
+      - pip install -e .[dev]
+      - pytest -q tests/test_catalog.py
+
+  # tests/e2e needs Docker, Terraform and a live Keycloak, so it is not part of
+  # the default pipeline. Run it on demand:
+  #   ./tests/e2e/run_e2e.sh
+  # or against the Red Hat build:
+  #   E2E_IMAGE=registry.redhat.io/rhbk/keycloak-rhel9:26.0 ./tests/e2e/run_e2e.sh
+
+when:
+  - event: [pull_request, push]

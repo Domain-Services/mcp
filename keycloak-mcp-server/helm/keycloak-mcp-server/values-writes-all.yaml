@@ -1,0 +1,23 @@
+# Full direct-write profile: every namespace open.
+#
+#   helm upgrade --install keycloak-mcp helm/keycloak-mcp-server \
+#     -f helm/keycloak-mcp-server/values-writes-all.yaml ...
+#
+# Intended for a Keycloak that is NOT under Terraform/GitOps management. On a
+# Terraform-managed realm, direct writes to configuration are reverted by the
+# next apply — prefer values-writes-runtime.yaml there.
+#
+# The service account needs the manage-* roles for every namespace enabled
+# (realm-admin, in practice). Every write still requires dry_run=false and
+# confirm=true, and destructive operations require confirm_target to match.
+writes:
+  enabled: true
+  realm: true
+  user: true
+  group: true
+  client: true
+  role: true
+  idp: true
+  auth: true
+  session: true
+  authz: true

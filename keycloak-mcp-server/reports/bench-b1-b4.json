@@ -1,0 +1,164 @@
+[
+ {
+  "label": "realms",
+  "operation": "list_realms",
+  "cold_ms": 12.2,
+  "warm_ms": 2.0,
+  "bytes": 8707,
+  "tokens": 2177,
+  "rows": 2
+ },
+ {
+  "label": "clients",
+  "operation": "list_clients",
+  "cold_ms": 3.0,
+  "warm_ms": 2.4,
+  "bytes": 10095,
+  "tokens": 2524,
+  "rows": 9
+ },
+ {
+  "label": "client.get",
+  "operation": "list_clients",
+  "cold_ms": 4.1,
+  "warm_ms": 1.3,
+  "bytes": 1323,
+  "tokens": 331,
+  "rows": 1
+ },
+ {
+  "label": "users",
+  "operation": "list_users",
+  "cold_ms": 3.5,
+  "warm_ms": 2.3,
+  "bytes": 540,
+  "tokens": 135,
+  "rows": 2
+ },
+ {
+  "label": "users.search",
+  "operation": "list_users",
+  "cold_ms": 2.3,
+  "warm_ms": 2.3,
+  "bytes": 270,
+  "tokens": 68,
+  "rows": 1
+ },
+ {
+  "label": "groups",
+  "operation": "list_groups",
+  "cold_ms": 2.6,
+  "warm_ms": 2.4,
+  "bytes": 227,
+  "tokens": 57,
+  "rows": 1
+ },
+ {
+  "label": "roles",
+  "operation": "list_realm_roles",
+  "cold_ms": 1.4,
+  "warm_ms": 1.2,
+  "bytes": 761,
+  "tokens": 191,
+  "rows": 4
+ },
+ {
+  "label": "client_scopes",
+  "operation": "list_client_scopes",
+  "cold_ms": 2.5,
+  "warm_ms": 1.6,
+  "bytes": 15988,
+  "tokens": 3997,
+  "rows": 15
+ },
+ {
+  "label": "protocol_mappers",
+  "operation": "list_client_protocol_mappers",
+  "cold_ms": 2.3,
+  "warm_ms": 1.0,
+  "bytes": 277,
+  "tokens": 70,
+  "rows": 1
+ },
+ {
+  "label": "scope_mappings",
+  "operation": "get_client_scope_mappings_all",
+  "cold_ms": 1.6,
+  "warm_ms": 1.4,
+  "bytes": 2,
+  "tokens": 1,
+  "rows": 1
+ },
+ {
+  "label": "idps",
+  "operation": "list_identity_providers",
+  "cold_ms": 30.6,
+  "warm_ms": 2.3,
+  "bytes": 408,
+  "tokens": 102,
+  "rows": 1
+ },
+ {
+  "label": "auth_flows",
+  "operation": "list_auth_flows",
+  "cold_ms": 3.2,
+  "warm_ms": 1.4,
+  "bytes": 5109,
+  "tokens": 1278,
+  "rows": 7
+ },
+ {
+  "label": "components",
+  "operation": "list_components",
+  "cold_ms": 1.9,
+  "warm_ms": 1.4,
+  "bytes": 4814,
+  "tokens": 1204,
+  "rows": 15
+ },
+ {
+  "label": "keys",
+  "operation": "get_realm_keys",
+  "cold_ms": 1.5,
+  "warm_ms": 1.1,
+  "bytes": 1103,
+  "tokens": 276,
+  "rows": 1
+ },
+ {
+  "label": "realm",
+  "operation": "get_realm",
+  "cold_ms": 1.1,
+  "warm_ms": 1.2,
+  "bytes": 4332,
+  "tokens": 1083,
+  "rows": 1
+ },
+ {
+  "label": "events",
+  "operation": "list_admin_events",
+  "cold_ms": 2.4,
+  "warm_ms": 1.9,
+  "bytes": 17672,
+  "tokens": 4418,
+  "rows": 41
+ },
+ {
+  "label": "sessions",
+  "operation": "list_client_user_sessions",
+  "cold_ms": 1.2,
+  "warm_ms": 1.0,
+  "bytes": 2,
+  "tokens": 1,
+  "rows": 0
+ },
+ {
+  "label": "attack_detection",
+  "operation": "get_user_brute_force_status",
+  "cold_ms": 1.2,
+  "warm_ms": 0.9,
+  "bytes": 151,
+  "tokens": 38,
+  "rows": 1
+ }
+]

@@ -1,0 +1,183 @@
+{
+ "profile": "default",
+ "total_tokens": 2154,
+ "total_bytes": 8591,
+ "tools": [
+  {
+   "name": "propose_change",
+   "bytes": 1615,
+   "tokens": 404,
+   "desc_tokens": 60,
+   "schema_tokens": 328,
+   "params": 9,
+   "annotations": false,
+   "output_schema": true,
+   "tags": []
+  },
+  {
+   "name": "propose_deletion",
+   "bytes": 1429,
+   "tokens": 358,
+   "desc_tokens": 69,
+   "schema_tokens": 271,
+   "params": 8,
+   "annotations": false,
+   "output_schema": true,
+   "tags": []
+  },
+  {
+   "name": "list_keycloak_operations",
+   "bytes": 857,
+   "tokens": 215,
+   "desc_tokens": 107,
+   "schema_tokens": 90,
+   "params": 2,
+   "annotations": false,
+   "output_schema": true,
+   "tags": []
+  },
+  {
+   "name": "keycloak_read",
+   "bytes": 666,
+   "tokens": 167,
+   "desc_tokens": 51,
+   "schema_tokens": 101,
+   "params": 2,
+   "annotations": false,
+   "output_schema": true,
+   "tags": []
+  },
+  {
+   "name": "render_resource_tf",
+   "bytes": 551,
+   "tokens": 138,
+   "desc_tokens": 16,
+   "schema_tokens": 107,
+   "params": 3,
+   "annotations": false,
+   "output_schema": true,
+   "tags": []
+  },
+  {
+   "name": "list_untracked_clients",
+   "bytes": 462,
+   "tokens": 116,
+   "desc_tokens": 65,
+   "schema_tokens": 34,
+   "params": 1,
+   "annotations": false,
+   "output_schema": true,
+   "tags": []
+  },
+  {
+   "name": "resolve_client_uuid",
+   "bytes": 361,
+   "tokens": 91,
+   "desc_tokens": 17,
+   "schema_tokens": 58,
+   "params": 2,
+   "annotations": false,
+   "output_schema": true,
+   "tags": []
+  },
+  {
+   "name": "list_clients",
+   "bytes": 350,
+   "tokens": 88,
+   "desc_tokens": 9,
+   "schema_tokens": 65,
+   "params": 2,
+   "annotations": false,
+   "output_schema": true,
+   "tags": []
+  },
+  {
+   "name": "find_user",
+   "bytes": 350,
+   "tokens": 88,
+   "desc_tokens": 12,
+   "schema_tokens": 63,
+   "params": 2,
+   "annotations": false,
+   "output_schema": true,
+   "tags": []
+  },
+  {
+   "name": "get_client",
+   "bytes": 347,
+   "tokens": 87,
+   "desc_tokens": 16,
+   "schema_tokens": 58,
+   "params": 2,
+   "annotations": false,
+   "output_schema": true,
+   "tags": []
+  },
+  {
+   "name": "list_resource_templates",
+   "bytes": 336,
+   "tokens": 84,
+   "desc_tokens": 50,
+   "schema_tokens": 16,
+   "params": 0,
+   "annotations": false,
+   "output_schema": true,
+   "tags": []
+  },
+  {
+   "name": "list_write_capabilities",
+   "bytes": 332,
+   "tokens": 83,
+   "desc_tokens": 51,
+   "schema_tokens": 16,
+   "params": 0,
+   "annotations": false,
+   "output_schema": true,
+   "tags": []
+  },
+  {
+   "name": "describe_resource_template",
+   "bytes": 321,
+   "tokens": 81,
+   "desc_tokens": 15,
+   "schema_tokens": 49,
+   "params": 1,
+   "annotations": false,
+   "output_schema": true,
+   "tags": []
+  },
+  {
+   "name": "sync_terraform_repo",
+   "bytes": 271,
+   "tokens": 68,
+   "desc_tokens": 36,
+   "schema_tokens": 16,
+   "params": 0,
+   "annotations": false,
+   "output_schema": true,
+   "tags": []
+  },
+  {
+   "name": "keycloak_health",
+   "bytes": 184,
+   "tokens": 46,
+   "desc_tokens": 16,
+   "schema_tokens": 16,
+   "params": 0,
+   "annotations": false,
+   "output_schema": true,
+   "tags": []
+  },
+  {
+   "name": "list_realms",
+   "bytes": 159,
+   "tokens": 40,
+   "desc_tokens": 11,
+   "schema_tokens": 16,
+   "params": 0,
+   "annotations": false,
+   "output_schema": true,
+   "tags": []
+  }
+ ]
+}

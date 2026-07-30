@@ -1,0 +1,233 @@
+{
+ "profile": "default",
+ "total_tokens": 2803,
+ "total_bytes": 11187,
+ "tools": [
+  {
+   "name": "propose_change",
+   "bytes": 1781,
+   "tokens": 446,
+   "desc_tokens": 60,
+   "schema_tokens": 328,
+   "params": 9,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "pull-request",
+    "terraform"
+   ]
+  },
+  {
+   "name": "propose_deletion",
+   "bytes": 1594,
+   "tokens": 399,
+   "desc_tokens": 69,
+   "schema_tokens": 271,
+   "params": 8,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "destructive",
+    "pull-request",
+    "terraform"
+   ]
+  },
+  {
+   "name": "list_keycloak_operations",
+   "bytes": 1022,
+   "tokens": 256,
+   "desc_tokens": 107,
+   "schema_tokens": 90,
+   "params": 2,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "keycloak",
+    "read"
+   ]
+  },
+  {
+   "name": "keycloak_read",
+   "bytes": 831,
+   "tokens": 208,
+   "desc_tokens": 51,
+   "schema_tokens": 101,
+   "params": 2,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "keycloak",
+    "read"
+   ]
+  },
+  {
+   "name": "render_resource_tf",
+   "bytes": 716,
+   "tokens": 179,
+   "desc_tokens": 16,
+   "schema_tokens": 107,
+   "params": 3,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "read",
+    "terraform"
+   ]
+  },
+  {
+   "name": "list_untracked_clients",
+   "bytes": 627,
+   "tokens": 157,
+   "desc_tokens": 65,
+   "schema_tokens": 34,
+   "params": 1,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "keycloak",
+    "read",
+    "terraform"
+   ]
+  },
+  {
+   "name": "resolve_client_uuid",
+   "bytes": 526,
+   "tokens": 132,
+   "desc_tokens": 17,
+   "schema_tokens": 58,
+   "params": 2,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "keycloak",
+    "read"
+   ]
+  },
+  {
+   "name": "list_clients",
+   "bytes": 515,
+   "tokens": 129,
+   "desc_tokens": 9,
+   "schema_tokens": 65,
+   "params": 2,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "keycloak",
+    "read"
+   ]
+  },
+  {
+   "name": "find_user",
+   "bytes": 515,
+   "tokens": 129,
+   "desc_tokens": 12,
+   "schema_tokens": 63,
+   "params": 2,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "keycloak",
+    "read"
+   ]
+  },
+  {
+   "name": "get_client",
+   "bytes": 512,
+   "tokens": 128,
+   "desc_tokens": 16,
+   "schema_tokens": 58,
+   "params": 2,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "keycloak",
+    "read"
+   ]
+  },
+  {
+   "name": "list_resource_templates",
+   "bytes": 501,
+   "tokens": 126,
+   "desc_tokens": 50,
+   "schema_tokens": 16,
+   "params": 0,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "read",
+    "terraform"
+   ]
+  },
+  {
+   "name": "describe_resource_template",
+   "bytes": 486,
+   "tokens": 122,
+   "desc_tokens": 15,
+   "schema_tokens": 49,
+   "params": 1,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "read",
+    "terraform"
+   ]
+  },
+  {
+   "name": "list_write_capabilities",
+   "bytes": 451,
+   "tokens": 113,
+   "desc_tokens": 51,
+   "schema_tokens": 16,
+   "params": 0,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "meta",
+    "read"
+   ]
+  },
+  {
+   "name": "sync_terraform_repo",
+   "bytes": 437,
+   "tokens": 110,
+   "desc_tokens": 36,
+   "schema_tokens": 16,
+   "params": 0,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "git",
+    "terraform"
+   ]
+  },
+  {
+   "name": "keycloak_health",
+   "bytes": 349,
+   "tokens": 88,
+   "desc_tokens": 16,
+   "schema_tokens": 16,
+   "params": 0,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "keycloak",
+    "read"
+   ]
+  },
+  {
+   "name": "list_realms",
+   "bytes": 324,
+   "tokens": 81,
+   "desc_tokens": 11,
+   "schema_tokens": 16,
+   "params": 0,
+   "annotations": true,
+   "output_schema": true,
+   "tags": [
+    "keycloak",
+    "read"
+   ]
+  }
+ ]
+}

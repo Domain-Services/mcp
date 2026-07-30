@@ -1,0 +1,674 @@
+[
+{
+ "tool": "ad_count",
+ "args": {},
+ "cold_ms": 1125.2,
+ "warm_ms": 919.6,
+ "all_ms": [
+  1125.2,
+  918.4,
+  920.9
+ ],
+ "bytes": 247,
+ "tokens": 62,
+ "rows": 1,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "ad_whoami_domain",
+ "args": {},
+ "cold_ms": 1800.8,
+ "warm_ms": 1826.2,
+ "all_ms": [
+  1800.8,
+  1742.1,
+  1910.2
+ ],
+ "bytes": 487,
+ "tokens": 122,
+ "rows": 1,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "ad_fsmo_roles",
+ "args": {},
+ "cold_ms": 1134.7,
+ "warm_ms": 921.8,
+ "all_ms": [
+  1134.7,
+  918.4,
+  925.2
+ ],
+ "bytes": 365,
+ "tokens": 92,
+ "rows": 1,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "ad_list_users",
+ "args": {
+  "limit": 50
+ },
+ "cold_ms": 790.8,
+ "warm_ms": 842.7,
+ "all_ms": [
+  790.8,
+  867.0,
+  818.4
+ ],
+ "bytes": 1560,
+ "tokens": 390,
+ "rows": 6,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "ad_list_groups",
+ "args": {
+  "limit": 50
+ },
+ "cold_ms": 946.7,
+ "warm_ms": 863.9,
+ "all_ms": [
+  946.7,
+  913.2,
+  814.7
+ ],
+ "bytes": 8993,
+ "tokens": 2249,
+ "rows": 50,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "ad_list_computers",
+ "args": {
+  "limit": 50
+ },
+ "cold_ms": 959.7,
+ "warm_ms": 818.5,
+ "all_ms": [
+  959.7,
+  803.4,
+  833.6
+ ],
+ "bytes": 1707,
+ "tokens": 427,
+ "rows": 6,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "ad_list_ous",
+ "args": {},
+ "cold_ms": 867.2,
+ "warm_ms": 781.2,
+ "all_ms": [
+  867.2,
+  775.9,
+  786.6
+ ],
+ "bytes": 222,
+ "tokens": 56,
+ "rows": 1,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "ad_get_user",
+ "args": {
+  "identity": "ds-admin"
+ },
+ "cold_ms": 849.7,
+ "warm_ms": 903.5,
+ "all_ms": [
+  849.7,
+  886.8,
+  920.1
+ ],
+ "bytes": 798,
+ "tokens": 200,
+ "rows": 1,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "ad_password_policy",
+ "args": {},
+ "cold_ms": 866.3,
+ "warm_ms": 921.0,
+ "all_ms": [
+  866.3,
+  842.1,
+  999.9
+ ],
+ "bytes": 379,
+ "tokens": 95,
+ "rows": 1,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "ad_list_sites",
+ "args": {},
+ "cold_ms": 1028.9,
+ "warm_ms": 814.8,
+ "all_ms": [
+  1028.9,
+  785.0,
+  844.7
+ ],
+ "bytes": 654,
+ "tokens": 164,
+ "rows": 1,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "ad_list_trusts",
+ "args": {},
+ "cold_ms": 829.9,
+ "warm_ms": 849.7,
+ "all_ms": [
+  829.9,
+  806.8,
+  892.7
+ ],
+ "bytes": 125,
+ "tokens": 32,
+ "rows": 0,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "ad_locked_out_users",
+ "args": {},
+ "cold_ms": 1695.7,
+ "warm_ms": 1684.1,
+ "all_ms": [
+  1695.7,
+  1735.0,
+  1633.2
+ ],
+ "bytes": 137,
+ "tokens": 35,
+ "rows": 0,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "ad_replication_status",
+ "args": {},
+ "cold_ms": 1829.7,
+ "warm_ms": 2122.3,
+ "all_ms": [
+  1829.7,
+  2127.0,
+  2117.5
+ ],
+ "bytes": 180,
+ "tokens": 45,
+ "rows": 0,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "ad_stale_accounts",
+ "args": {
+  "days": 90
+ },
+ "cold_ms": 981.4,
+ "warm_ms": 839.1,
+ "all_ms": [
+  981.4,
+  861.5,
+  816.7
+ ],
+ "bytes": 684,
+ "tokens": 171,
+ "rows": 4,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "gpo_list",
+ "args": {},
+ "cold_ms": 732.5,
+ "warm_ms": 747.1,
+ "all_ms": [
+  732.5,
+  809.8,
+  684.4
+ ],
+ "bytes": 1511,
+ "tokens": 378,
+ "rows": 4,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "gpo_inventory",
+ "args": {},
+ "cold_ms": 3700.2,
+ "warm_ms": 3958.3,
+ "all_ms": [
+  3700.2,
+  3814.1,
+  4102.4
+ ],
+ "bytes": 2804,
+ "tokens": 701,
+ "rows": 1,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "gpo_unlinked",
+ "args": {},
+ "cold_ms": 1367.2,
+ "warm_ms": 1216.9,
+ "all_ms": [
+  1367.2,
+  1184.3,
+  1249.4
+ ],
+ "bytes": 236,
+ "tokens": 59,
+ "rows": 1,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "gpo_analyze",
+ "args": {},
+ "cold_ms": 4473.0,
+ "warm_ms": 4707.1,
+ "all_ms": [
+  4473.0,
+  4485.2,
+  4929.0
+ ],
+ "bytes": 1179,
+ "tokens": 295,
+ "rows": 5,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "gpo_version_drift",
+ "args": {},
+ "cold_ms": 1640.3,
+ "warm_ms": 1517.0,
+ "all_ms": [
+  1640.3,
+  1455.1,
+  1578.8
+ ],
+ "bytes": 1007,
+ "tokens": 252,
+ "rows": 1,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "gpo_starter_list",
+ "args": {},
+ "cold_ms": 707.3,
+ "warm_ms": 670.1,
+ "all_ms": [
+  707.3,
+  663.3,
+  676.9
+ ],
+ "bytes": 249,
+ "tokens": 63,
+ "rows": 0,
+ "errors": [
+  {
+   "server": "lab-dc1.ds.team",
+   "code": "NotFound",
+   "message": "No Starter GPO store in this domain (none has ever been created)."
+  }
+ ],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "gpo_wmifilter_list",
+ "args": {},
+ "cold_ms": 1035.9,
+ "warm_ms": 1074.7,
+ "all_ms": [
+  1035.9,
+  1075.6,
+  1073.9
+ ],
+ "bytes": 125,
+ "tokens": 32,
+ "rows": 0,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "dns_list_zones",
+ "args": {},
+ "cold_ms": 1754.5,
+ "warm_ms": 1637.9,
+ "all_ms": [
+  1754.5,
+  1639.0,
+  1636.8
+ ],
+ "bytes": 3419,
+ "tokens": 855,
+ "rows": 6,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "dns_list_forwarders",
+ "args": {},
+ "cold_ms": 1497.2,
+ "warm_ms": 1869.9,
+ "all_ms": [
+  1497.2,
+  1681.5,
+  2058.3
+ ],
+ "bytes": 238,
+ "tokens": 60,
+ "rows": 1,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "dns_root_hints",
+ "args": {},
+ "cold_ms": 1663.2,
+ "warm_ms": 1648.4,
+ "all_ms": [
+  1663.2,
+  1698.7,
+  1598.1
+ ],
+ "bytes": 1023,
+ "tokens": 256,
+ "rows": 13,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "dns_stub_zones",
+ "args": {},
+ "cold_ms": 1607.4,
+ "warm_ms": 1600.3,
+ "all_ms": [
+  1607.4,
+  1574.8,
+  1625.7
+ ],
+ "bytes": 125,
+ "tokens": 32,
+ "rows": 0,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "dns_list_conditional_forwarders",
+ "args": {},
+ "cold_ms": 1572.2,
+ "warm_ms": 1562.9,
+ "all_ms": [
+  1572.2,
+  1549.6,
+  1576.2
+ ],
+ "bytes": 125,
+ "tokens": 32,
+ "rows": 0,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "dns_server_settings",
+ "args": {},
+ "cold_ms": 3212.1,
+ "warm_ms": 3067.2,
+ "all_ms": [
+  3212.1,
+  3086.3,
+  3048.1
+ ],
+ "bytes": 2443,
+ "tokens": 611,
+ "rows": 1,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "dns_server_diagnostics",
+ "args": {},
+ "cold_ms": 1597.8,
+ "warm_ms": 1527.5,
+ "all_ms": [
+  1597.8,
+  1504.6,
+  1550.4
+ ],
+ "bytes": 912,
+ "tokens": 228,
+ "rows": 1,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "dns_resolution_path",
+ "args": {
+  "name": "www.microsoft.com"
+ },
+ "cold_ms": 1660.0,
+ "warm_ms": 1734.1,
+ "all_ms": [
+  1660.0,
+  1603.0,
+  1865.2
+ ],
+ "bytes": 494,
+ "tokens": 124,
+ "rows": 1,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "dhcp_list_servers",
+ "args": {},
+ "cold_ms": 1582.1,
+ "warm_ms": 1380.8,
+ "all_ms": [
+  1582.1,
+  1328.4,
+  1433.2
+ ],
+ "bytes": 174,
+ "tokens": 44,
+ "rows": 1,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "dhcp_list_scopes",
+ "args": {},
+ "cold_ms": 1502.7,
+ "warm_ms": 1515.1,
+ "all_ms": [
+  1502.7,
+  1531.1,
+  1499.0
+ ],
+ "bytes": 441,
+ "tokens": 111,
+ "rows": 1,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "dhcp_scope_statistics",
+ "args": {},
+ "cold_ms": 1366.1,
+ "warm_ms": 1436.6,
+ "all_ms": [
+  1366.1,
+  1378.4,
+  1494.7
+ ],
+ "bytes": 490,
+ "tokens": 123,
+ "rows": 1,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "dhcp_server_settings",
+ "args": {},
+ "cold_ms": 1365.9,
+ "warm_ms": 1316.5,
+ "all_ms": [
+  1365.9,
+  1347.6,
+  1285.5
+ ],
+ "bytes": 311,
+ "tokens": 78,
+ "rows": 1,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "dhcp_server_bindings",
+ "args": {},
+ "cold_ms": 1489.1,
+ "warm_ms": 1644.0,
+ "all_ms": [
+  1489.1,
+  1939.7,
+  1348.2
+ ],
+ "bytes": 125,
+ "tokens": 32,
+ "rows": 0,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "dhcp_failover_status",
+ "args": {},
+ "cold_ms": 1478.6,
+ "warm_ms": 1403.8,
+ "all_ms": [
+  1478.6,
+  1378.4,
+  1429.3
+ ],
+ "bytes": 125,
+ "tokens": 32,
+ "rows": 0,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "dhcp_find_scope",
+ "args": {},
+ "cold_ms": 1699.0,
+ "warm_ms": 1318.8,
+ "all_ms": [
+  1699.0,
+  1311.9,
+  1325.6
+ ],
+ "bytes": 456,
+ "tokens": 114,
+ "rows": 0,
+ "errors": [
+  {
+   "server": "dc1.ds.team",
+   "code": "RemotingFailure",
+   "message": "HTTPConnectionPool(host='dc1.ds.team', port=5985): Max retries exceeded with url: /wsman (Caused by NameResolutionError(\"HTTPConnection(host='dc1.ds.team', port=5985): Failed to resolve 'dc1.ds.team' ([Errno 8] nodename nor servname provided, or not known)\"))"
+  }
+ ],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "dhcp_server_health",
+ "args": {},
+ "cold_ms": 1426.7,
+ "warm_ms": 1446.9,
+ "all_ms": [
+  1426.7,
+  1440.2,
+  1453.6
+ ],
+ "bytes": 410,
+ "tokens": 103,
+ "rows": 1,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "endpoint_services",
+ "args": {
+  "computer": "lab-dc1.ds.team",
+  "limit": 20
+ },
+ "cold_ms": 773.3,
+ "warm_ms": 846.0,
+ "all_ms": [
+  773.3,
+  781.2,
+  910.9
+ ],
+ "bytes": 2223,
+ "tokens": 556,
+ "rows": 20,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "endpoint_snapshot",
+ "args": {
+  "computer": "lab-dc1.ds.team"
+ },
+ "cold_ms": 1078.9,
+ "warm_ms": 897.4,
+ "all_ms": [
+  1078.9,
+  872.3,
+  922.6
+ ],
+ "bytes": 821,
+ "tokens": 206,
+ "rows": 1,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+},
+{
+ "tool": "endpoint_triage",
+ "args": {
+  "computer": "lab-dc1.ds.team",
+  "since_hours": 4
+ },
+ "cold_ms": 1090.5,
+ "warm_ms": 1041.3,
+ "all_ms": [
+  1090.5,
+  1039.7,
+  1042.8
+ ],
+ "bytes": 1057,
+ "tokens": 265,
+ "rows": 1,
+ "errors": [],
+ "tokenizer": "estimate(chars/4)"
+}
+]

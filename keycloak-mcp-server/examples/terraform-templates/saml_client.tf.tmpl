@@ -1,0 +1,13 @@
+resource "keycloak_saml_client" "{{ client_name }}" {
+  realm_id  = "{{ realm }}"
+  client_id = "{{ entity_id }}"
+  name      = "{{ display_name }}"
+  enabled   = true
+
+  sign_documents          = true
+  sign_assertions         = true
+  include_authn_statement = true
+
+  valid_redirect_uris     = ["{{ redirect_uri }}"]
+  assertion_consumer_post_url = "{{ acs_url }}"
+}

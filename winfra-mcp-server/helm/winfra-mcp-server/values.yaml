@@ -1,0 +1,120 @@
+replicaCount: 1
+
+image:
+  repository: winfra-mcp-server
+  tag: "1.1.1"
+  pullPolicy: IfNotPresent
+
+# PowerShell Remoting (PSRP) / AD settings become AD_* / MCP_* environment
+# variables. user/password are stored in a Secret, injected via envFrom.
+psrp:
+  # Set to use a pre-created Secret with AD_PSRP_USER/AD_PSRP_PASSWORD instead
+  # of the chart-managed one.
+  existingSecret: ""
+  # FQDN of a DC, e.g. dc1.corp.local
+  defaultServer: "dc1.corp.local"
+  # Comma-separated FQDNs for fan-out; blank = auto-discover
+  dcList: ""
+  # Host to run DFS cmdlets on. The DFS management module (RSAT-DFS-Mgmt-Con) is
+  # often on a file server rather than a DC; blank = fall back to defaultServer,
+  # which fails with "not recognized as the name of a cmdlet" if the DC lacks it.
+  dfsServer: ""
+  user: ""
+  password: ""
+  ssl: false
+  auth: "kerberos"
+  allowNtlm: false
+  timeout: "60"
+  fanoutWorkers: "8"
+  maxResults: "500"
+
+# Read-only by default. Flip individual namespaces to enable writes.
+writes:
+  enabled: false
+  gpo: false
+  dhcp: false
+  dns: false
+  dfs: false
+  ad: false
+  endpoint: false
+
+# text = readable "ts LEVEL logger message [k=v ...]" lines (default).
+# Set format: json if your log pipeline (Loki/EFK) wants structured fields.
+logging:
+  format: text
+  level: INFO
+
+server:
+  port: 8000
+  path: /mcp
+
+service:
+  type: ClusterIP
+  port: 8000
+
+# Ingress restriction. The server itself authenticates nobody, so this (or an
+# oauth-proxy in front of the Route) is what stops an anonymous caller reaching
+# the AD domain. `from` takes raw NetworkPolicyPeer entries, e.g.
+#   from:
+#     - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: agents}}
+# Enabled with an empty `from` = deny all ingress.
+networkPolicy:
+  enabled: false
+  from: []
+
+# OpenShift Route. NOTE: enabling this exposes an UNAUTHENTICATED endpoint
+# unless you front it with oauth-proxy or a gateway that checks a JWT.
+route:
+  enabled: false
+  host: ""
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    memory: 512Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+# --- Reaching the AD domain from inside the cluster ---------------------------
+# Cluster DNS resolves cluster services, not your AD domain. The pod must be
+# able to resolve the DC FQDNs, and with auth: kerberos also the
+# _kerberos._tcp.<realm> SRV records. Left empty the pod uses cluster DNS and
+# every PSRP call fails with a name-resolution error.
+#
+# Point it at the DCs (they run DNS):
+#   dnsPolicy: None
+#   dnsConfig:
+#     nameservers: ["10.0.0.10", "10.0.0.11"]
+#     searches: ["corp.local"]
+# Or keep cluster DNS for services and add AD DNS after it:
+#   dnsPolicy: ClusterFirst
+#   dnsConfig:
+#     nameservers: ["10.0.0.10"]
+#     searches: ["corp.local"]
+dnsPolicy: ""
+dnsConfig: {}
+
+# Kerberos needs a realm -> KDC mapping. With no /etc/krb5.conf the container
+# falls back to DNS SRV discovery, which only works if dnsConfig above points at
+# AD DNS. Paste krb5.conf contents here to mount it at /etc/krb5.conf:
+#   krb5Conf: |
+#     [libdefaults]
+#       default_realm = CORP.LOCAL
+#       dns_lookup_kdc = true
+#       rdns = false
+#     [realms]
+#       CORP.LOCAL = {
+#         kdc = dc1.corp.local
+#         kdc = dc2.corp.local
+#       }
+#     [domain_realm]
+#       .corp.local = CORP.LOCAL
+#       corp.local = CORP.LOCAL
+krb5Conf: ""

@@ -1,0 +1,12 @@
+resource "keycloak_group" "{{ group_name }}" {
+  realm_id = "{{ realm }}"
+  name     = "{{ group_name }}"
+}
+
+# Roles granted to every member of the group. Prefer this over per-user grants:
+# membership is reviewable, a hundred individual grants are not.
+resource "keycloak_group_roles" "{{ group_name }}" {
+  realm_id = "{{ realm }}"
+  group_id = keycloak_group.{{ group_name }}.id
+  role_ids = ["{{ role_id }}"]
+}

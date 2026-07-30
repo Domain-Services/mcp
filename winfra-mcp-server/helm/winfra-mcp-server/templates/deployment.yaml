@@ -1,0 +1,137 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "gpomcp.fullname" . }}
+  labels:
+    {{- include "gpomcp.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "gpomcp.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "gpomcp.selectorLabels" . | nindent 8 }}
+      annotations:
+        checksum/secret: {{ include (print $.Template.BasePath "/env-secret.yaml") . | sha256sum }}
+    spec:
+      # OpenShift restricted-v2 SCC: no runAsUser/fsGroup - arbitrary UID assigned
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mcp
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: MCP_TRANSPORT
+              value: "streamable-http"
+            - name: MCP_HTTP_PORT
+              value: {{ .Values.server.port | quote }}
+            - name: MCP_HTTP_PATH
+              value: {{ .Values.server.path | quote }}
+            - name: AD_DEFAULT_SERVER
+              value: {{ .Values.psrp.defaultServer | quote }}
+            - name: AD_DC_LIST
+              value: {{ .Values.psrp.dcList | quote }}
+            - name: DFS_DEFAULT_SERVER
+              value: {{ .Values.psrp.dfsServer | quote }}
+            - name: AD_PSRP_SSL
+              value: {{ .Values.psrp.ssl | quote }}
+            - name: AD_PSRP_AUTH
+              value: {{ .Values.psrp.auth | quote }}
+            - name: AD_PSRP_ALLOW_NTLM
+              value: {{ .Values.psrp.allowNtlm | quote }}
+            - name: AD_PSRP_TIMEOUT
+              value: {{ .Values.psrp.timeout | quote }}
+            - name: AD_FANOUT_WORKERS
+              value: {{ .Values.psrp.fanoutWorkers | quote }}
+            - name: MCP_MAX_RESULTS
+              value: {{ .Values.psrp.maxResults | quote }}
+            - name: LOG_FORMAT
+              value: {{ .Values.logging.format | quote }}
+            - name: LOG_LEVEL
+              value: {{ .Values.logging.level | quote }}
+            - name: MCP_ENABLE_WRITES
+              value: {{ .Values.writes.enabled | quote }}
+            - name: MCP_ENABLE_WRITES_GPO
+              value: {{ .Values.writes.gpo | quote }}
+            - name: MCP_ENABLE_WRITES_DHCP
+              value: {{ .Values.writes.dhcp | quote }}
+            - name: MCP_ENABLE_WRITES_DNS
+              value: {{ .Values.writes.dns | quote }}
+            - name: MCP_ENABLE_WRITES_DFS
+              value: {{ .Values.writes.dfs | quote }}
+            - name: MCP_ENABLE_WRITES_AD
+              value: {{ .Values.writes.ad | quote }}
+            - name: MCP_ENABLE_WRITES_ENDPOINT
+              value: {{ .Values.writes.endpoint | quote }}
+            - name: GPO_AUDIT_LOG_PATH
+              value: "/data/audit/winfra-mcp-audit.jsonl"
+          envFrom:
+            - secretRef:
+                name: {{ include "gpomcp.secretName" . }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.server.port }}
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 10
+          readinessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: audit
+              mountPath: /data/audit
+            - name: tmp
+              mountPath: /tmp
+            {{- if .Values.krb5Conf }}
+            # readOnlyRootFilesystem is on, so krb5.conf arrives as its own
+            # mount. The Kerberos credential cache lands in /tmp (emptyDir).
+            - name: krb5
+              mountPath: /etc/krb5.conf
+              subPath: krb5.conf
+              readOnly: true
+            {{- end }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+      volumes:
+        - name: audit
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+        {{- if .Values.krb5Conf }}
+        - name: krb5
+          configMap:
+            name: {{ include "gpomcp.fullname" . }}-krb5
+        {{- end }}
+      # Cluster DNS does not resolve the AD domain; without this every PSRP call
+      # dies on name resolution before it ever reaches a DC.
+      {{- with .Values.dnsPolicy }}
+      dnsPolicy: {{ . }}
+      {{- end }}
+      {{- with .Values.dnsConfig }}
+      dnsConfig:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

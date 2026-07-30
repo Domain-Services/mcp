@@ -1,0 +1,44 @@
+{{ include "gpomcp.fullname" . }} deployed.
+
+Read/write posture:
+  Reads:             always enabled
+  Writes (overall):  {{ .Values.writes.enabled }}
+  Writes - GPO:      {{ .Values.writes.gpo }}
+  Writes - DHCP:     {{ .Values.writes.dhcp }}
+  Writes - DNS:      {{ .Values.writes.dns }}
+  Writes - DFS:      {{ .Values.writes.dfs }}
+  Writes - AD:       {{ .Values.writes.ad }}
+  Writes - Endpoint: {{ .Values.writes.endpoint }}
+A write tool is registered only when writes.enabled AND its namespace flag are
+both true; otherwise it does not exist in the tool list at all.
+
+Reminder: Kerberos auth (AD_PSRP_AUTH=kerberos) requires FQDN targets for the
+DC(s) in psrp.defaultServer / psrp.dcList - do not use short hostnames or IPs.
+{{ if not .Values.dnsConfig }}
+WARNING: dnsConfig is unset, so this pod resolves names through cluster DNS,
+which does not know your AD domain. Expect every PSRP call to fail on name
+resolution. Set dnsPolicy/dnsConfig in values.yaml to point at AD DNS.
+{{- end }}
+{{- if and (eq .Values.psrp.auth "kerberos") (not .Values.krb5Conf) }}
+WARNING: auth is kerberos but krb5Conf is empty, so there is no /etc/krb5.conf
+and the realm/KDC must be discovered via DNS SRV records - which only works if
+dnsConfig above points at AD DNS. Set krb5Conf to pin the realm explicitly.
+{{- end }}
+
+{{- if .Values.route.enabled }}
+
+*** route.enabled=true — THIS SERVER HAS NO AUTHENTICATION OF ITS OWN ***
+Anything that can reach the Route can call every registered tool against your
+AD domain. The write gate does not help: with writes enabled, an anonymous
+caller reaches the write tools too. Put oauth-proxy or a gateway JWT check in
+front of the Route, or leave route.enabled=false and reach it in-cluster.
+{{- if not .Values.networkPolicy.enabled }}
+networkPolicy.enabled is also false, so nothing restricts ingress either.
+{{- end }}
+See docs/audit/DEPLOYMENT-SECURITY.md.
+{{- end }}
+
+Verify before trusting it (should list read tools and zero write tools):
+
+  kubectl port-forward svc/{{ include "gpomcp.fullname" . }} {{ .Values.server.port }}:{{ .Values.service.port }} -n {{ .Release.Namespace }}
+  curl -i http://localhost:{{ .Values.server.port }}{{ .Values.server.path }}

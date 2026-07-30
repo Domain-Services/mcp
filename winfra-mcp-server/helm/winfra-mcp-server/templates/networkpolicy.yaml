@@ -1,0 +1,31 @@
+{{- if .Values.networkPolicy.enabled }}
+{{- /*
+Ingress-only policy. Egress is deliberately not restricted: this pod must reach
+AD DNS, the KDC, and WinRM on every DC, and pinning those to CIDRs here would
+break silently on a DC replacement. Restrict egress at the cluster level if you
+need it.
+*/}}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "gpomcp.fullname" . }}
+  labels:
+    {{- include "gpomcp.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "gpomcp.selectorLabels" . | nindent 6 }}
+  policyTypes:
+    - Ingress
+  ingress:
+    {{- if .Values.networkPolicy.from }}
+    - from:
+        {{- toYaml .Values.networkPolicy.from | nindent 8 }}
+      ports:
+        - protocol: TCP
+          port: {{ .Values.server.port }}
+    {{- else }}
+    # No `from` given: deny all ingress. Fails closed on purpose — an empty
+    # allow-list here must not read as "allow everything".
+    {{- end }}
+{{- end }}

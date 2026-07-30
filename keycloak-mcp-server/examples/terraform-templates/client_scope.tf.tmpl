@@ -1,0 +1,7 @@
+resource "keycloak_openid_client_scope" "{{ scope_name }}" {
+  realm_id            = "{{ realm }}"
+  name                = "{{ scope_name }}"
+  description         = "{{ description }}"
+  consent_screen_text = "{{ consent_text }}"
+  include_in_token_scope = true
+}
