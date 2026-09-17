@@ -1,0 +1,152 @@
+# nginx-mcp-server inventory — the ONLY source of targets and policy.
+#
+# Every value here is placeholder. Copy, edit, and point NGINX_MCP_INVENTORY at it.
+#
+# Nothing an MCP client sends can add a target, a path, a credential or a probe
+# destination. A client sends a `server_id` from this file and identifiers that
+# must already appear under it.
+#
+# Credentials are REFERENCED, never contained. The loader refuses a file
+# containing `password`, `passphrase`, `private_key` or `key_data` anywhere.
+
+version: 1
+
+# Applied to every server unless the server overrides them.
+defaults:
+  ssh:
+    port: 22
+    # The only accepted value. There is no "accept-new" and no way to disable it.
+    host_key_verification: strict
+    # dispatcher: the target runs deploy/dispatcher/nginx-diag-dispatch as a
+    #   forced command; only an operation name and validated arguments cross the
+    #   wire. This is the recommended mode.
+    # direct: the MCP composes the full command itself. Use only when you cannot
+    #   install the dispatcher.
+    mode: dispatcher
+  nginx:
+    binary: /usr/sbin/nginx
+    config_roots: [/etc/nginx]
+    service_name: nginx
+    # systemd | sysv | openrc | none | auto
+    service_manager: auto
+    # none: the diagnostic account can already read what it needs (preferred).
+    # sudo_wrapper: escalate through the root-owned wrapper named below.
+    privilege: sudo_wrapper
+    wrapper: /usr/local/sbin/nginx-diag
+  limits:
+    # These may only TIGHTEN the process-wide ceilings from the environment.
+    connect_timeout: 10
+    command_timeout: 20
+    max_output_bytes: 262144
+    max_log_lines: 2000
+  # Query parameters scrubbed out of config text and log lines for every host.
+  sensitive_query_params:
+    [token, access_token, api_key, apikey, key, password, secret, signature, sig,
+     sessionid, session_id, auth]
+
+servers:
+  # -------------------------------------------------------------------------
+  # A typical Debian/Ubuntu reverse proxy under systemd.
+  # -------------------------------------------------------------------------
+  - id: edge-proxy-01
+    description: "Public edge reverse proxy, site A"
+
+    ssh:
+      hostname: nginx-edge-01.internal.example.com   # PLACEHOLDER
+      port: 22
+      username: nginx-diag
+      credential_ref:
+        type: ssh_key_file
+        # Either a path to a key readable only by this process...
+        path: /run/secrets/nginx_diag_id_ed25519
+        # ...or the name of an environment variable holding that path:
+        # env: NGINX_MCP_KEY_EDGE01
+      # Optional override of the process-wide known_hosts file.
+      known_hosts_path: /etc/nginx-mcp/known_hosts
+      # Optional pin, checked on top of known_hosts. Get it with:
+      #   ssh-keyscan -t ed25519 <host> | ssh-keygen -lf -
+      host_key_fingerprints:
+        - "SHA256:REPLACE_WITH_THE_REAL_FINGERPRINT"
+      mode: dispatcher
+
+    nginx:
+      binary: /usr/sbin/nginx
+      config_roots: [/etc/nginx]
+      service_name: nginx
+      service_manager: systemd
+      privilege: sudo_wrapper
+      wrapper: /usr/local/sbin/nginx-diag
+
+    # Approved log sources. A log_id not listed here cannot be read.
+    logs:
+      - id: access
+        kind: access
+        path: /var/log/nginx/access.log
+        # `combined`, `common`, `json`, or a literal log_format body, e.g.
+        # format: '$remote_addr - $remote_user [$time_local] "$request" $status
+        #          $body_bytes_sent $request_time $upstream_status'
+        format: combined
+      - id: error
+        kind: error
+        path: /var/log/nginx/error.log
+      - id: unit
+        kind: journal
+        unit: nginx
+
+    # Roots under which a PUBLIC certificate may be read. Private keys are never
+    # read regardless of what these allow.
+    certificate_roots:
+      - /etc/nginx/ssl
+      - /etc/letsencrypt/live
+
+    # Approved probe destinations. A host found in the nginx config still has to
+    # match an entry here before a single packet is sent.
+    upstreams:
+      - id: app-backend
+        host: 10.20.0.10          # RFC1918 is fine — approval governs, not range
+        ports: [8080, 8443]
+        allow: [dns, tcp, tls]    # note: no `http`
+        # Optional pin. If the name resolves elsewhere, probing stops.
+        expected_addresses: ["10.20.0.10"]
+
+      - id: payments-api
+        host: payments.partner.example.com
+        ports: [443]
+        allow: [dns, tcp, tls, http]
+        http:
+          # Required whenever `http` is in allow. Even a GET can fire a webhook
+          # or move a counter, so the exact paths are named, never implied.
+          paths: ["/healthz"]
+          method: GET             # GET or HEAD only
+
+    limits:
+      command_timeout: 15
+      max_log_lines: 1000
+
+  # -------------------------------------------------------------------------
+  # A host with no systemd and no sudo: the diagnostic account reads directly.
+  # -------------------------------------------------------------------------
+  - id: legacy-web-02
+    description: "Legacy SysV host, static site only"
+    ssh:
+      hostname: nginx-legacy-02.internal.example.com  # PLACEHOLDER
+      username: nginx-diag
+      credential_ref:
+        type: ssh_agent
+      mode: direct
+    nginx:
+      binary: /usr/sbin/nginx
+      config_roots: [/etc/nginx]
+      service_name: nginx
+      service_manager: sysv
+      privilege: none
+    logs:
+      - id: access
+        kind: access
+        path: /var/log/nginx/access.log
+        format: common
+      - id: error
+        kind: error
+        path: /var/log/nginx/error.log
+    certificate_roots: [/etc/nginx/ssl]
+    upstreams: []   # nothing approved: every probe on this host is refused

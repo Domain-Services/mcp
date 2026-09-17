@@ -1,0 +1,39 @@
+{
+  "_comment": [
+    "Example MCP client configuration (Claude Desktop / Claude Code / any stdio MCP client).",
+    "Copy the `nginx` block into your client's mcpServers map and adjust the paths.",
+    "",
+    "stdio is the default and needs no authentication because the client owns the process.",
+    "For an HTTP deployment see docs/INSTALL.md — it MUST sit behind authentication and an",
+    "allowlist of approved clients; this server ships no auth of its own.",
+    "",
+    "The SSH private key is referenced by the inventory, never placed here."
+  ],
+  "mcpServers": {
+    "nginx": {
+      "command": "nginx-mcp-server",
+      "args": [],
+      "env": {
+        "NGINX_MCP_INVENTORY": "/etc/nginx-mcp/inventory.yaml",
+        "NGINX_MCP_KNOWN_HOSTS": "/etc/nginx-mcp/known_hosts",
+        "NGINX_MCP_AUDIT_LOG_PATH": "/var/log/nginx-mcp/audit.jsonl",
+        "MCP_TRANSPORT": "stdio",
+        "LOG_FORMAT": "text",
+        "LOG_LEVEL": "INFO",
+        "NGINX_MCP_COMMAND_TIMEOUT": "20",
+        "NGINX_MCP_SNAPSHOT_TIMEOUT": "90",
+        "NGINX_MCP_MAX_OUTPUT_BYTES": "262144"
+      }
+    },
+    "nginx-from-source-checkout": {
+      "command": "python",
+      "args": ["/path/to/mcp/nginx-mcp-server/server.py"],
+      "env": {
+        "NGINX_MCP_INVENTORY": "/path/to/inventory.yaml",
+        "NGINX_MCP_KNOWN_HOSTS": "/path/to/known_hosts",
+        "NGINX_MCP_AUDIT_LOG_PATH": "/tmp/nginx-mcp-audit.jsonl",
+        "MCP_TRANSPORT": "stdio"
+      }
+    }
+  }
+}
