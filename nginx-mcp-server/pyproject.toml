@@ -1,0 +1,49 @@
+[project]
+name = "nginx-mcp-server"
+version = "0.1.0"
+description = "Read-only MCP server for troubleshooting open-source NGINX on Linux hosts over SSH"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "fastmcp>=3.4,<4",
+    # Upper bounds so an air-gapped / CI image build resolves the same major
+    # line every time. paramiko's host-key / transport surface is the security
+    # boundary of this server, so it is pinned to a major line deliberately.
+    "paramiko>=3.4,<4",
+    "pyyaml>=6.0,<7",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+    "ruff>=0.4.0",
+]
+
+[project.scripts]
+nginx-mcp-server = "app.main:run"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+# Live AWS tests are opt-in: `pytest -m integration` after exporting
+# NGINX_MCP_INTEGRATION=1. The default run is deterministic and offline.
+markers = [
+    "integration: requires a live SSH target (see tests/integration/README.md)",
+]
+addopts = "-m 'not integration'"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "SIM"]
+ignore = ["E501"]
