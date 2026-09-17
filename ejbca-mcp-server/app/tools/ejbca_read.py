@@ -121,12 +121,19 @@ def register_read_tools(mcp):
         # baseline. Probing costs one small query, and knowing which one is
         # available decides how search_certificates pages.
         try:
+            # A deliberately minimal body. EJBCA answers 400 to it ("Invalid
+            # criteria value, can not be empty" on 9.3.7), and that is the
+            # cheapest possible proof the endpoint exists: a deployment without
+            # v2 answers 404 instead, and nothing is queried either way.
             client.request("POST", "/v2/certificate/search",
-                           body={"pagination": {"page_size": 1, "current_page": 0},
+                           body={"pagination": {"page_size": 1, "current_page": 1},
                                  "criteria": []})
             v2 = {"available": True}
         except EjbcaError as exc:
-            v2 = {"available": False, "reason": code_of(exc), "detail": str(exc)}
+            if exc.code == "invalid_params":
+                v2 = {"available": True, "detail": "Endpoint present (it validated the probe)."}
+            else:
+                v2 = {"available": False, "reason": code_of(exc), "detail": str(exc)}
 
         return ok({
             "url": s.ejbca_url,
@@ -453,21 +460,33 @@ def register_read_tools(mcp):
         except EjbcaError as exc:
             return fail(exc)
 
-        rows = [_summarise(r, full=False) for r in payload.get("certificates", [])]
-        pagination = payload.get("pagination") or {}
-        # EJBCA's own count for the window — the one honest total this API
-        # gives, so it is what `total` reports.
-        window_total = pagination.get("total_certs")
-        more = bool(window_total is not None and offset + len(rows) < window_total)
+        # Verified against EJBCA CE 9.3.7: this endpoint does NOT use the flat
+        # {"certificates": [...]} shape the search endpoints use. It nests the
+        # rows under certificates_rest_response and the paging state under
+        # pagination_rest_response_component. The flat form is kept as a
+        # fallback so a different build still parses.
+        rest = payload.get("certificates_rest_response") or payload
+        pagination = payload.get("pagination_rest_response_component") or {}
+        rows = [_summarise(r, full=False) for r in rest.get("certificates", [])]
+
+        # Deliberately NOT reporting number_of_results as a total: on 9.3.7 it
+        # reads 0 in a response that carries rows. more_results is the field
+        # that behaves, so paging follows it and `total` stays the honest
+        # "rows on this page before our caps".
+        more = bool(pagination.get("more_results"))
+        next_offset = pagination.get("next_offset")
         data, page_total, truncated, notes = cap(
             rows, more_available=more,
-            next_hint=f"Next page: offset={offset + len(rows)}, days={days}, "
-                      f"limit={capped}.")
+            next_hint=f"Next page: offset={next_offset if more else offset + len(rows)}, "
+                      f"days={days}, limit={capped}.")
+        notes.append("EJBCA does not report a total for the expiry window; `total` is "
+                     "this page's row count. Page with next_offset until more_results "
+                     "is false before stating how many certificates expire.")
         return ok({"days": days, "offset": offset,
-                   "next_offset": offset + len(data) if truncated else None,
+                   "next_offset": next_offset if more else None,
+                   "more_results": more,
                    "certificates": data},
-                  total=window_total if window_total is not None else page_total,
-                  truncated=truncated, notes=notes)
+                  total=page_total, truncated=truncated, notes=notes)
 
 
 # --------------------------------------------------------------------- helpers

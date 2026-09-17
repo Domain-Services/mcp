@@ -23,6 +23,22 @@ def _code(out):
 
 
 @pytest.fixture
+def expiry_rows(leaf_b64_single):
+    """EJBCA CE 9.3.7's expiry response: nested rows, nested paging state."""
+    def _rows(n=1, more=False, next_offset=0):
+        return {"pagination_rest_response_component": {
+                    "more_results": more, "next_offset": next_offset,
+                    # 9.3.7 reports 0 here even when rows are present; the
+                    # tools must not treat it as a total.
+                    "number_of_results": 0},
+                "certificates_rest_response": {
+                    "certificates": [{"certificate": leaf_b64_single,
+                                      "serial_number": "1A2B3C4D",
+                                      "response_format": "DER"}] * n}}
+    return _rows
+
+
+@pytest.fixture
 def hit(leaf_b64):
     return {"certificate": leaf_b64, "certificate_profile": "SERVER",
             "end_entity_profile": "SERVERS", "username": "www-example"}
@@ -54,6 +70,18 @@ def test_get_backend_info_reports_live_capabilities(backend, call):
     assert data["read_only"] is True
     assert data["auth_mode"] == "none"          # nothing configured in tests
     assert "client_cert" not in json.dumps(data)
+
+
+def test_v2_probe_reads_a_validation_error_as_present(backend, call):
+    """A 400 proves the endpoint exists: EJBCA parsed and rejected the probe.
+
+    Verified on CE 9.3.7, which answers "Invalid criteria value, can not be
+    empty" — reading that as "missing" would have hidden a present v2 search.
+    """
+    backend.route("POST", "/v2/certificate/search", 400,
+                  {"error_code": 400, "error_message": "Invalid criteria value, can not be empty."})
+    v2 = call("get_backend_info")["data"]["resources"]["v2/certificate/search"]
+    assert v2["available"] is True and "validated the probe" in v2["detail"]
 
 
 def test_get_backend_info_survives_a_dead_backend(backend, call):
@@ -247,22 +275,39 @@ def test_status_quotes_the_issuer_dn_into_the_path(backend, call, hit):
 
 
 # --------------------------------------------------------------- expiring
-def test_list_expiring_pages(backend, call, hit):
+def test_list_expiring_pages(backend, call, expiry_rows):
     backend.route("GET", "/v1/certificate/expire", 200,
-                  {"certificates": [hit], "pagination": {"total_certs": 5}})
+                  expiry_rows(n=1, more=True, next_offset=1))
     out = call("list_expiring_certificates", days=30, offset=0, limit=1)
-    assert out["total"] == 5                      # EJBCA's count for the window
+    assert out["total"] == 1                      # this page, honestly labelled
     assert out["truncated"] is True
+    assert out["data"]["more_results"] is True
     assert out["data"]["next_offset"] == 1
     assert any("offset=1" in n for n in out["notes"])
+    assert any("does not report a total" in n for n in out["notes"])
     assert "days=30&offset=0&maxNumberOfResults=1" in backend.calls[-1][1]
 
 
-def test_list_expiring_last_page_is_not_truncated(backend, call, hit):
-    backend.route("GET", "/v1/certificate/expire", 200,
-                  {"certificates": [hit], "pagination": {"total_certs": 1}})
+def test_list_expiring_reads_the_nested_response_shape(backend, call, expiry_rows):
+    """EJBCA 9.3.7 nests rows under certificates_rest_response, not at the top."""
+    backend.route("GET", "/v1/certificate/expire", 200, expiry_rows(n=2))
+    out = call("list_expiring_certificates", days=30)
+    assert len(out["data"]["certificates"]) == 2
+    assert out["data"]["certificates"][0]["subject_dn"].startswith("CN=www.example.com")
+
+
+def test_list_expiring_last_page_is_not_truncated(backend, call, expiry_rows):
+    backend.route("GET", "/v1/certificate/expire", 200, expiry_rows(n=1))
     out = call("list_expiring_certificates", days=30)
     assert out["truncated"] is False and out["data"]["next_offset"] is None
+
+
+def test_list_expiring_accepts_the_flat_shape_too(backend, call, leaf_b64_single):
+    """Fallback for a build that answers with the flat search-style body."""
+    backend.route("GET", "/v1/certificate/expire", 200,
+                  {"certificates": [{"certificate": leaf_b64_single}]})
+    out = call("list_expiring_certificates", days=30)
+    assert len(out["data"]["certificates"]) == 1
 
 
 def test_list_expiring_validates_window(backend, call):
