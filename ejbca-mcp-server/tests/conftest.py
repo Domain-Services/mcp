@@ -52,7 +52,20 @@ def leaf_cert():
 
 @pytest.fixture(scope="session")
 def leaf_b64(leaf_cert):
-    """Base64 DER, the way EJBCA's search returns a certificate."""
+    """The way EJBCA's *search* returns a certificate: base64 of base64 of DER.
+
+    Verified against EJBCA CE 9.3.7 — `response_format` says "DER" and the
+    field is double-encoded, so one decode leaves ASCII "MIID…".
+    """
+    return base64.b64encode(base64.b64encode(leaf_cert[1])).decode()
+
+
+@pytest.fixture(scope="session")
+def leaf_b64_single(leaf_cert):
+    """The way EJBCA's *expiry* endpoint returns one: plain base64 DER.
+
+    The two endpoints disagree, which is why certparse accepts both.
+    """
     return base64.b64encode(leaf_cert[1]).decode()
 
 

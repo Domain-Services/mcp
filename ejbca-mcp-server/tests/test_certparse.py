@@ -7,8 +7,21 @@ import pytest
 from app.services.certparse import CertParseError, describe
 
 
-def test_describe_base64_der(leaf_b64):
+def test_describe_double_base64_as_search_returns_it(leaf_b64):
+    """EJBCA's search double-encodes; one decode leaves ASCII "MIID…"."""
     model = describe(leaf_b64)
+    assert model["serial_number"] == "1A2B3C4D"
+
+
+def test_describe_line_wrapped_base64(leaf_b64_single):
+    """EJBCA wraps the inner layer at 64 columns; strict b64 would reject it."""
+    wrapped = "\n".join(leaf_b64_single[i:i + 64]
+                        for i in range(0, len(leaf_b64_single), 64))
+    assert describe(wrapped)["serial_number"] == "1A2B3C4D"
+
+
+def test_describe_base64_der(leaf_b64_single):
+    model = describe(leaf_b64_single)
     assert model["serial_number"] == "1A2B3C4D"          # uppercase hex, no 0x
     assert model["subject_dn"].startswith("CN=www.example.com")
     assert model["issuer_dn"] == "CN=ManagementCA,O=Example,C=SE"
@@ -30,8 +43,8 @@ def test_describe_pem_and_ca_flag(ca_cert):
     assert model["pem"].startswith("-----BEGIN CERTIFICATE-----")
 
 
-def test_never_returns_key_material(leaf_b64):
-    model = describe(leaf_b64, include_pem=True)
+def test_never_returns_key_material(leaf_b64_single):
+    model = describe(leaf_b64_single, include_pem=True)
     blob = repr(model)
     assert "PRIVATE KEY" not in blob
     for field in model:

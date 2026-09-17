@@ -25,6 +25,16 @@ from cryptography.hazmat.primitives.asymmetric import ec, rsa
 _PEM_HEADER = "-----BEGIN CERTIFICATE-----"
 
 
+def _unwrap(text: str) -> bytes:
+    """base64-decode *text*, tolerating the line breaks EJBCA wraps it in.
+
+    b64decode(validate=True) rejects whitespace outright, and EJBCA's inner
+    layer arrives wrapped at 64 columns — stripping it is the difference
+    between a parsed certificate and "Only base64 data is allowed".
+    """
+    return base64.b64decode("".join(text.split()), validate=True)
+
+
 class CertParseError(ValueError):
     """The bytes EJBCA returned are not a certificate we can read."""
 
@@ -32,21 +42,48 @@ class CertParseError(ValueError):
 
 
 def load(raw: str | bytes) -> x509.Certificate:
-    """Load a certificate from PEM, base64 DER, or DER bytes."""
-    if isinstance(raw, str):
-        text = raw.strip()
-        if not text:
-            raise CertParseError("EJBCA returned an empty certificate body.")
+    """Load a certificate from PEM, base64 DER, double-base64, or DER bytes.
+
+    Double-base64 is not paranoia: verified against EJBCA CE 9.3.7, the
+    `certificate` field of a /v1/certificate/search response is the base64 of
+    the *base64* of the DER — `response_format` says "DER", and one decode
+    leaves you holding ASCII "MIID…". Decoding an ASCII result once more is
+    what makes search results parse at all. Bounded to two rounds so a
+    pathological input cannot loop.
+    """
+    if isinstance(raw, bytes):
         try:
-            if _PEM_HEADER in text:
-                return x509.load_pem_x509_certificate(text.encode())
-            return x509.load_der_x509_certificate(base64.b64decode(text, validate=True))
-        except (ValueError, binascii.Error) as exc:
+            return x509.load_der_x509_certificate(raw)
+        except ValueError as exc:
             raise CertParseError(f"Cannot decode the certificate EJBCA returned: {exc}") from exc
-    try:
-        return x509.load_der_x509_certificate(raw)
-    except ValueError as exc:
-        raise CertParseError(f"Cannot decode the certificate EJBCA returned: {exc}") from exc
+
+    text = raw.strip()
+    if not text:
+        raise CertParseError("EJBCA returned an empty certificate body.")
+
+    last: Exception | None = None
+    for _ in range(2):
+        if _PEM_HEADER in text:
+            try:
+                return x509.load_pem_x509_certificate(text.encode())
+            except ValueError as exc:
+                raise CertParseError(
+                    f"Cannot decode the certificate EJBCA returned: {exc}") from exc
+        try:
+            decoded = _unwrap(text)
+        except binascii.Error as exc:
+            raise CertParseError(f"Cannot decode the certificate EJBCA returned: {exc}") from exc
+        try:
+            return x509.load_der_x509_certificate(decoded)
+        except ValueError as exc:
+            last = exc
+        # Not DER. If it is printable ASCII it is another layer of base64 or a
+        # PEM block; anything else is genuinely undecodable.
+        try:
+            text = decoded.decode("ascii").strip()
+        except UnicodeDecodeError:
+            break
+    raise CertParseError(f"Cannot decode the certificate EJBCA returned: {last}")
 
 
 def _sans(cert: x509.Certificate) -> list[str]:
