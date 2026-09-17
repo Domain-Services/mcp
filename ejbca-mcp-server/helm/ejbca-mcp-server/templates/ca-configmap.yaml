@@ -1,0 +1,11 @@
+{{- if .Values.caBundleContents }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "ejbcamcp.fullname" . }}-ca
+  labels:
+    {{- include "ejbcamcp.labels" . | nindent 4 }}
+data:
+  ejbca-ca.pem: |
+    {{- .Values.caBundleContents | nindent 4 }}
+{{- end }}

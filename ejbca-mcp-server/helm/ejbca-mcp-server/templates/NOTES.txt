@@ -1,0 +1,35 @@
+{{ .Chart.Name }} {{ .Chart.AppVersion }} deployed as {{ include "ejbcamcp.fullname" . }}.
+
+MCP endpoint (in-cluster):
+  http://{{ include "ejbcamcp.fullname" . }}:{{ .Values.server.port }}{{ .Values.server.path }}
+{{- if .Values.route.enabled }}
+Route:
+  https://{{ .Values.route.host | default "<assigned by OpenShift>" }}{{ .Values.server.path }}
+{{- end }}
+
+This server is read-only: it registers no tool that can enrol, renew, revoke or
+delete anything in EJBCA, and no configuration can turn one on. Its EJBCA
+administrator should hold view rules only.
+
+Call the get_backend_info tool first — it reports the EJBCA build, which REST
+resources this deployment actually serves, and any configuration warnings.
+
+{{- if not .Values.ejbca.verifyTls }}
+
+WARNING: ejbca.verifyTls is false — the CA server's identity is not verified and
+this connection is trivially interceptable. Set caBundleContents instead.
+{{- end }}
+{{- if and (not .Values.admin.existingSecret) (not .Values.admin.certPem) (not .Values.admin.oauthToken) }}
+
+NOTE: no administrator credential is configured (admin.existingSecret /
+admin.certPem / admin.oauthToken are all empty). EJBCA will answer 403 for
+everything until one is provided.
+{{- end }}
+{{- if and .Values.route.enabled (not .Values.route.authenticatedByProxy) }}
+
+WARNING: the Route is exposed and route.authenticatedByProxy is false.
+This chart's Route does no authentication — anyone who can reach
+  {{ .Values.route.host | default "<assigned hostname>" }}
+can read your whole certificate inventory. Put an authenticating proxy in
+front, or set route.enabled=false and use in-cluster access only.
+{{- end }}

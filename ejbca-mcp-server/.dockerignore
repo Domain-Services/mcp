@@ -1,0 +1,10 @@
+venv/
+tests/
+helm/
+docs/
+.env
+*.pem
+*.key
+__pycache__/
+.pytest_cache/
+.ruff_cache/

@@ -1,0 +1,25 @@
+steps:
+  lint:
+    image: python:3.11
+    commands:
+      - pip install ruff
+      - ruff check app/ tests/
+
+  tests:
+    image: python:3.11
+    commands:
+      - pip install -e .[dev]
+      - pytest -q --tb=short --cov=app --cov-report=term-missing --cov-fail-under=60
+
+  # The read-only guarantee is the whole security posture of this server, so it
+  # is also checked on its own: a mutating EJBCA endpoint appearing anywhere in
+  # app/, or a tool registered outside the read set, fails the pipeline here
+  # rather than at review time.
+  read-only-guarantee:
+    image: python:3.11
+    commands:
+      - pip install -e .[dev]
+      - pytest -q tests/test_no_mutation.py
+
+when:
+  - event: [pull_request, push]

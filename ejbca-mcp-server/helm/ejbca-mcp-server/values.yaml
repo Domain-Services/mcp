@@ -1,0 +1,64 @@
+replicaCount: 1
+
+image:
+  repository: ejbca-mcp-server
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+server:
+  port: 8000
+  path: /mcp
+
+ejbca:
+  # The client-certificate-authenticated HTTPS port. 8442 (public web) does not
+  # serve the REST API with an administrator identity.
+  url: "https://ejbca.example.internal:8443"
+  restBasePath: /ejbca/ejbca-rest-api
+  verifyTls: true
+  timeout: "30"
+
+# The administrator identity EJBCA authenticates during the TLS handshake.
+# Give it VIEW rules only (see the server README, "Least privilege").
+admin:
+  # Pre-create a Secret with admin.pem / admin.key (and optionally
+  # EJBCA_OAUTH_TOKEN) and name it here — preferred over putting a private key
+  # through Helm values.
+  existingSecret: ""
+  certPem: ""
+  keyPem: ""
+  # Only for an encrypted key file. Prefer an unencrypted key in a Secret.
+  keyPassword: ""
+  # Alternative to the client certificate, for an OAuth-fronted EJBCA.
+  oauthToken: ""
+
+# PEM of the CA that signed EJBCA's TLS *server* certificate. Mounted at
+# /etc/pki/ca-trust/ejbca-ca.pem and pointed at by EJBCA_CA_BUNDLE.
+caBundleContents: ""
+
+maxResults: "200"
+maxResponseBytes: "60000"
+environment: production
+
+logging:
+  format: json
+  level: INFO
+
+# The Route performs NO authentication: anyone who can reach the hostname can
+# read this PKI's certificate inventory. Default off; enable only behind an
+# oauth-proxy, ingress mTLS or an IP allowlist.
+route:
+  enabled: false
+  host: ""
+  authenticatedByProxy: false
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
