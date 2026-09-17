@@ -1,0 +1,285 @@
+#!/bin/sh
+# nginx-diag-dispatch — SSH forced command for the diagnostic account.
+#
+# Installed as the forced command in the diagnostic account's authorized_keys:
+#
+#   command="/usr/local/bin/nginx-diag-dispatch",no-pty,no-agent-forwarding,\
+#   no-port-forwarding,no-user-rc,no-X11-forwarding ssh-ed25519 AAAA... mcp
+#
+# With that in place the account cannot run an arbitrary command, cannot get an
+# interactive shell, and cannot forward anything — sshd runs THIS script for
+# every connection and hands the client's requested command in
+# $SSH_ORIGINAL_COMMAND, which this script parses as "<op> [args...]" against a
+# fixed list. Anything not on the list is refused.
+#
+# This is the second of three independent enforcement layers. The first is the
+# MCP server's own operation table (app/services/ops.py); the third is what the
+# account is permitted to do at all (file permissions and the narrow sudoers
+# rule in deploy/sudoers/). Each assumes the others may be bypassed.
+#
+# Install:
+#   install -o root -g root -m 0755 nginx-diag-dispatch /usr/local/bin/
+# The script and every parent directory must be root-owned and not writable by
+# the diagnostic account, or the account can rewrite its own jail.
+
+set -eu
+
+# Root-owned wrapper used for operations that need privilege. Empty means the
+# account reads everything unprivileged (see docs/SECURITY.md for when that works).
+WRAPPER="${NGINX_DIAG_WRAPPER:-/usr/local/sbin/nginx-diag}"
+
+# Approved roots, mirroring the MCP inventory. Kept here too, because this layer
+# must hold even if the MCP server is compromised.
+CONFIG_ROOTS="/etc/nginx"
+LOG_ROOTS="/var/log/nginx"
+CERT_ROOTS="/etc/nginx/ssl /etc/letsencrypt/live /etc/ssl/certs"
+NGINX_BIN="/usr/sbin/nginx"
+SERVICE_NAME="nginx"
+
+die() {
+    echo "nginx-diag-dispatch: refused: $1" >&2
+    exit 64
+}
+
+# --- argument validation ----------------------------------------------------
+
+# An ALLOWLIST, not a denylist of shell metacharacters.
+#
+# A denylist here was not merely weaker, it was silently broken: POSIX bracket
+# expressions do not honour backslash escapes, so `[\;\&...\]...]` terminated at
+# the first `\]` and the resulting pattern matched every argument. It failed
+# closed, so nothing was ever unsafe, but nothing worked either.
+#
+# Every value this protocol carries is a number, an absolute path, a hostname or
+# IP, a systemd unit name, or an http(s) URL. Nothing else is legitimate, so
+# nothing else is accepted.
+check_token() {
+    [ -n "$1" ] || die "empty argument"
+    if [ -n "$(printf '%s' "$1" | tr -d 'A-Za-z0-9._:/@=+-')" ]; then
+        die "argument contains a character outside the permitted set"
+    fi
+}
+
+check_uint() {
+    case "$1" in
+        ''|*[!0-9]*) die "expected a non-negative integer, got '$1'" ;;
+    esac
+    [ "${#1}" -le 12 ] || die "integer too long"
+}
+
+# Absolute, no traversal, and inside one of the given roots.
+check_path_in() {
+    _path="$1"; shift
+    case "$_path" in
+        /*) ;;
+        *) die "path must be absolute: $_path" ;;
+    esac
+    case "$_path" in
+        *..*) die "path must not contain '..': $_path" ;;
+    esac
+    # Never key material, whatever the roots allow.
+    case "$_path" in
+        *.key|*_key|*/private/*|*privkey*|*.p12|*.pfx|*id_rsa*|*id_ed25519*|*.htpasswd|*shadow)
+            die "refusing to touch private key or credential material: $_path" ;;
+    esac
+    for _root in "$@"; do
+        case "$_path" in
+            "$_root"/*|"$_root") return 0 ;;
+        esac
+    done
+    die "path outside approved roots: $_path"
+}
+
+check_hostname() {
+    case "$1" in
+        169.254.169.254|169.254.170.2|metadata|metadata.google.internal|instance-data)
+            die "cloud metadata endpoint is never a permitted destination" ;;
+    esac
+    # Letters, digits, dot, hyphen, colon (IPv6) only.
+    case "$1" in
+        *[!A-Za-z0-9.:-]*|'') die "invalid hostname: $1" ;;
+    esac
+}
+
+# The wire format carries no spaces (see _since_wire_token in app/services/ops.py),
+# because $SSH_ORIGINAL_COMMAND is parsed by word-splitting. Expand the token back
+# into what journalctl expects. Only two shapes exist: a relative offset such as
+# -30min / -2h / -1d, or an ISO timestamp whose T separates date from time.
+expand_since() {
+    case "$1" in
+        today|yesterday|-[0-9]*) printf '%s' "$1" ;;
+        *T*) printf '%s' "$1" | tr 'T' ' ' ;;
+        *)   printf '%s' "$1" ;;
+    esac
+}
+
+run_privileged() {
+    if [ -n "$WRAPPER" ] && [ -x "$WRAPPER" ]; then
+        exec sudo -n "$WRAPPER" "$@"
+    fi
+    # No wrapper configured: run unprivileged and let it fail honestly if the
+    # account cannot read the file. Never escalate some other way.
+    op_unprivileged "$@"
+}
+
+# --- operation dispatch -----------------------------------------------------
+
+op_unprivileged() {
+    _op="$1"; shift
+    case "$_op" in
+        nginx_dump_config)  exec "$NGINX_BIN" -T 2>&1 ;;
+        nginx_test_config)  exec "$NGINX_BIN" -t 2>&1 ;;
+        tail_log)           exec sh -c 'tail -c "$1" -- "$3" 2>/dev/null | tail -n "$2"' _ "$1" "$2" "$3" ;;
+        journal)            exec journalctl -u "$1" -n "$2" --since "$3" --no-pager -o short-iso 2>&1 ;;
+        cert_info)          exec openssl x509 -in "$1" -noout -subject -issuer -startdate \
+                                 -enddate -serial -fingerprint -sha256 \
+                                 -ext subjectAltName,basicConstraints,keyUsage 2>&1 ;;
+        cert_chain)         exec sh -c 'openssl crl2pkcs7 -nocrl -certfile "$1" 2>/dev/null | openssl pkcs7 -print_certs -noout 2>/dev/null' _ "$1" ;;
+        *)                  die "operation '$_op' has no unprivileged form" ;;
+    esac
+}
+
+if [ -z "${SSH_ORIGINAL_COMMAND:-}" ]; then
+    die "no operation given (this account cannot open an interactive shell)"
+fi
+
+# Deliberately unquoted: word-splitting on IFS is the parse. check_token then
+# rejects any word carrying shell-significant characters, and no word is ever
+# re-evaluated by a shell.
+# shellcheck disable=SC2086
+set -- $SSH_ORIGINAL_COMMAND
+[ $# -ge 1 ] || die "empty operation"
+
+OP="$1"; shift
+for arg in "$@"; do check_token "$arg"; done
+
+case "$OP" in
+    capabilities)
+        [ $# -eq 0 ] || die "capabilities takes no arguments"
+        for b in nginx systemctl service ss netstat ps openssl curl getent \
+                 journalctl tail stat readlink timeout bash; do
+            if command -v "$b" >/dev/null 2>&1; then echo "bin:$b=yes"; else echo "bin:$b=no"; fi
+        done
+        echo "uname:$(uname -sr)"
+        # shellcheck disable=SC1091
+        . /etc/os-release 2>/dev/null && echo "os:$PRETTY_NAME"
+        if [ -d /run/systemd/system ]; then echo "init:systemd"; else echo "init:other"; fi
+        ;;
+
+    nginx_version)
+        [ $# -eq 0 ] || die "nginx_version takes no arguments"
+        "$NGINX_BIN" -V 2>&1
+        ;;
+
+    nginx_dump_config|nginx_test_config)
+        [ $# -eq 0 ] || die "$OP takes no arguments"
+        run_privileged "$OP"
+        ;;
+
+    service_status)
+        [ $# -eq 0 ] || die "service_status takes no arguments"
+        if [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
+            systemctl show "$SERVICE_NAME" --no-pager \
+                --property=LoadState,ActiveState,SubState,MainPID,ExecMainStartTimestamp,NRestarts,FragmentPath 2>&1
+        elif command -v service >/dev/null 2>&1; then
+            echo "manager:sysv"; service "$SERVICE_NAME" status 2>&1 || true
+        else
+            echo "manager:none"
+        fi
+        ;;
+
+    process_list)
+        [ $# -eq 0 ] || die "process_list takes no arguments"
+        ps -eo pid,ppid,user,stat,etimes,rss,args
+        ;;
+
+    listening_sockets)
+        [ $# -eq 0 ] || die "listening_sockets takes no arguments"
+        if command -v ss >/dev/null 2>&1; then ss -lntupH 2>/dev/null
+        else netstat -lntup 2>/dev/null; fi
+        ;;
+
+    tail_log)
+        [ $# -eq 3 ] || die "tail_log needs <max_bytes> <max_lines> <path>"
+        check_uint "$1"; check_uint "$2"
+        # shellcheck disable=SC2086
+        check_path_in "$3" $LOG_ROOTS
+        run_privileged tail_log "$1" "$2" "$3"
+        ;;
+
+    journal)
+        [ $# -eq 3 ] || die "journal needs <unit> <lines> <since>"
+        case "$1" in *[!A-Za-z0-9@._-]*) die "invalid unit name" ;; esac
+        check_uint "$2"
+        case "$3" in *[!A-Za-z0-9:.T-]*) die "invalid --since value" ;; esac
+        run_privileged journal "$1" "$2" "$(expand_since "$3")"
+        ;;
+
+    resolve_path)
+        [ $# -eq 1 ] || die "resolve_path needs <path>"
+        # shellcheck disable=SC2086
+        check_path_in "$1" $CONFIG_ROOTS $CERT_ROOTS
+        p=$(readlink -f -- "$1") || exit 3
+        # Re-check AFTER resolution: a symlink inside an approved root can point
+        # anywhere, and that is exactly what this operation exists to expose.
+        # shellcheck disable=SC2086
+        check_path_in "$p" $CONFIG_ROOTS $CERT_ROOTS
+        printf 'resolved:%s\n' "$p"
+        stat -c "stat:%U %G %a %F" -- "$p" 2>/dev/null || echo "stat:unavailable"
+        ;;
+
+    cert_info|cert_chain)
+        [ $# -eq 1 ] || die "$OP needs <path>"
+        # shellcheck disable=SC2086
+        check_path_in "$1" $CERT_ROOTS $CONFIG_ROOTS
+        p=$(readlink -f -- "$1") || die "cannot resolve $1"
+        # shellcheck disable=SC2086
+        check_path_in "$p" $CERT_ROOTS $CONFIG_ROOTS
+        run_privileged "$OP" "$p"
+        ;;
+
+    probe_dns)
+        [ $# -eq 1 ] || die "probe_dns needs <host>"
+        check_hostname "$1"
+        getent ahosts "$1" 2>&1
+        ;;
+
+    probe_tcp)
+        [ $# -eq 3 ] || die "probe_tcp needs <host> <port> <timeout>"
+        check_hostname "$1"; check_uint "$2"; check_uint "$3"
+        [ "$3" -le 30 ] || die "timeout too large"
+        # shellcheck disable=SC2016  # deliberate: $0/$1 must expand in the INNER
+        # bash, from its positional arguments, not be interpolated here.
+        if timeout "$3" bash -c 'exec 3<>/dev/tcp/"$0"/"$1"' "$1" "$2" 2>/dev/null
+        then echo "tcp:open"; else echo "tcp:closed_or_filtered"; fi
+        ;;
+
+    probe_tls)
+        [ $# -eq 3 ] || die "probe_tls needs <host> <port> <timeout>"
+        check_hostname "$1"; check_uint "$2"; check_uint "$3"
+        [ "$3" -le 30 ] || die "timeout too large"
+        timeout "$3" openssl s_client -connect "$1:$2" -servername "$1" -showcerts \
+            </dev/null 2>&1 | head -c 32768
+        ;;
+
+    probe_http)
+        [ $# -eq 3 ] || die "probe_http needs <method> <url> <timeout>"
+        case "$1" in GET|HEAD) ;; *) die "only GET and HEAD are permitted" ;; esac
+        case "$2" in
+            http://*|https://*) ;;
+            *) die "url must be http:// or https://" ;;
+        esac
+        # Re-check the host inside the URL against the metadata denylist.
+        _hostport=${2#*://}; _host=${_hostport%%/*}; _host=${_host%%:*}
+        check_hostname "$_host"
+        check_uint "$3"
+        [ "$3" -le 30 ] || die "timeout too large"
+        curl -sS -o /dev/null -D - --max-redirs 0 --max-time "$3" -X "$1" \
+            -w "\ncurl_status:%{http_code} time:%{time_total} redirects:%{num_redirects} tlsverify:%{ssl_verify_result} remote:%{remote_ip}:%{remote_port}\n" \
+            -- "$2" 2>&1
+        ;;
+
+    *)
+        die "unknown operation '$OP'"
+        ;;
+esac

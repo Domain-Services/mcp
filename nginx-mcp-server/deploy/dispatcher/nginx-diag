@@ -1,0 +1,141 @@
+#!/bin/sh
+# nginx-diag — root-owned diagnostic wrapper.
+#
+# Invoked ONLY through the single narrow sudoers rule in
+# deploy/sudoers/nginx-mcp (see docs/SECURITY.md). It exists because three
+# diagnostics genuinely need privilege on a stock install:
+#
+#   nginx -T / nginx -t   the main config is often 0640 root:root, and nginx
+#                         must open every include and certificate to parse it
+#   tail of /var/log/nginx/*  access and error logs are 0640 root:adm
+#   openssl x509 on a cert    /etc/letsencrypt/live is 0700 root
+#
+# What each operation can therefore see, stated plainly so an operator can
+# decide whether that is acceptable:
+#
+#   nginx_dump_config  the ENTIRE effective configuration, including any secret
+#                      written into it (proxy_set_header Authorization, basic-auth
+#                      file paths, upstream credentials in a proxy_pass URL).
+#                      This is the most powerful operation here.
+#   nginx_test_config  the same parse, but only diagnostics are returned.
+#   tail_log           the tail of one file under /var/log/nginx only.
+#   journal            journal entries for the nginx unit only.
+#   cert_info/chain    public certificate fields of one file under an approved
+#                      certificate root. Never a private key.
+#
+# It can NOT: write anything, reload/restart/signal nginx, read a path outside
+# the approved roots, read anything matching the key-material patterns, or run a
+# command supplied by the caller.
+#
+# Install:
+#   install -o root -g root -m 0755 nginx-diag /usr/local/sbin/nginx-diag
+#
+# The file and EVERY parent directory (/usr, /usr/local, /usr/local/sbin) must be
+# root-owned and not group- or world-writable. If the diagnostic account can
+# write any of them, it can replace this script and the sudoers rule becomes
+# "root shell on request". Verify with:
+#   ls -ld / /usr /usr/local /usr/local/sbin /usr/local/sbin/nginx-diag
+
+set -eu
+
+CONFIG_ROOTS="/etc/nginx"
+LOG_ROOTS="/var/log/nginx"
+CERT_ROOTS="/etc/nginx/ssl /etc/letsencrypt/live /etc/ssl/certs"
+NGINX_BIN="/usr/sbin/nginx"
+
+die() {
+    echo "nginx-diag: refused: $1" >&2
+    exit 64
+}
+
+check_uint() {
+    case "$1" in ''|*[!0-9]*) die "expected an integer" ;; esac
+    [ "${#1}" -le 12 ] || die "integer too long"
+}
+
+check_path_in() {
+    _path="$1"; shift
+    case "$_path" in /*) ;; *) die "path must be absolute" ;; esac
+    case "$_path" in *..*) die "path must not contain '..'" ;; esac
+    case "$_path" in
+        *.key|*_key|*/private/*|*privkey*|*.p12|*.pfx|*id_rsa*|*id_ed25519*|*.htpasswd|*shadow)
+            die "refusing to read private key or credential material" ;;
+    esac
+    # Resolve first, then check: this runs as root, so a symlink out of an
+    # approved root is a full arbitrary-file-read if it is not re-checked.
+    _real=$(readlink -f -- "$_path") || die "cannot resolve path"
+    for _root in "$@"; do
+        case "$_real" in
+            "$_root"/*|"$_root") printf '%s' "$_real"; return 0 ;;
+        esac
+    done
+    die "path outside approved roots"
+}
+
+# The wire format carries no spaces (see _since_wire_token in app/services/ops.py),
+# because $SSH_ORIGINAL_COMMAND is parsed by word-splitting. Expand the token back
+# into what journalctl expects. Only two shapes exist: a relative offset such as
+# -30min / -2h / -1d, or an ISO timestamp whose T separates date from time.
+expand_since() {
+    case "$1" in
+        today|yesterday|-[0-9]*) printf '%s' "$1" ;;
+        *T*) printf '%s' "$1" | tr 'T' ' ' ;;
+        *)   printf '%s' "$1" ;;
+    esac
+}
+
+[ $# -ge 1 ] || die "no operation given"
+OP="$1"; shift
+
+# Re-validate every argument against the same allowlist, independently. This
+# script must hold on its own even if the dispatcher was bypassed entirely.
+# (A bracket-expression denylist is not used here for the reason documented in
+# nginx-diag-dispatch: POSIX does not escape backslashes inside `[...]`.)
+for arg in "$@"; do
+    [ -n "$arg" ] || die "empty argument"
+    if [ -n "$(printf '%s' "$arg" | tr -d 'A-Za-z0-9._:/@=+-')" ]; then
+        die "argument contains a character outside the permitted set"
+    fi
+done
+
+case "$OP" in
+    nginx_dump_config)
+        [ $# -eq 0 ] || die "takes no arguments"
+        exec "$NGINX_BIN" -T 2>&1
+        ;;
+    nginx_test_config)
+        [ $# -eq 0 ] || die "takes no arguments"
+        exec "$NGINX_BIN" -t 2>&1
+        ;;
+    tail_log)
+        [ $# -eq 3 ] || die "tail_log needs <max_bytes> <max_lines> <path>"
+        check_uint "$1"; check_uint "$2"
+        # shellcheck disable=SC2086
+        real=$(check_path_in "$3" $LOG_ROOTS)
+        exec sh -c 'tail -c "$1" -- "$3" 2>/dev/null | tail -n "$2"' _ "$1" "$2" "$real"
+        ;;
+    journal)
+        [ $# -eq 3 ] || die "journal needs <unit> <lines> <since>"
+        case "$1" in *[!A-Za-z0-9@._-]*) die "invalid unit name" ;; esac
+        check_uint "$2"
+        case "$3" in *[!A-Za-z0-9:.T-]*) die "invalid --since value" ;; esac
+        exec journalctl -u "$1" -n "$2" --since "$(expand_since "$3")" --no-pager -o short-iso 2>&1
+        ;;
+    cert_info)
+        [ $# -eq 1 ] || die "cert_info needs <path>"
+        # shellcheck disable=SC2086
+        real=$(check_path_in "$1" $CERT_ROOTS $CONFIG_ROOTS)
+        exec openssl x509 -in "$real" -noout -subject -issuer -startdate -enddate \
+            -serial -fingerprint -sha256 \
+            -ext subjectAltName,basicConstraints,keyUsage 2>&1
+        ;;
+    cert_chain)
+        [ $# -eq 1 ] || die "cert_chain needs <path>"
+        # shellcheck disable=SC2086
+        real=$(check_path_in "$1" $CERT_ROOTS $CONFIG_ROOTS)
+        exec sh -c 'openssl crl2pkcs7 -nocrl -certfile "$1" 2>/dev/null | openssl pkcs7 -print_certs -noout 2>/dev/null' _ "$real"
+        ;;
+    *)
+        die "unknown operation '$OP'"
+        ;;
+esac

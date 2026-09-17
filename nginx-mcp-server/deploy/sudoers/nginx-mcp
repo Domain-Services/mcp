@@ -1,0 +1,42 @@
+# /etc/sudoers.d/nginx-mcp — narrowly scoped privilege for the diagnostic account.
+#
+#   install -o root -g root -m 0440 nginx-mcp /etc/sudoers.d/nginx-mcp
+#   visudo -c -f /etc/sudoers.d/nginx-mcp     # ALWAYS validate before logging out
+#
+# ONE command is permitted, and it is a root-owned wrapper that accepts a fixed
+# operation name and validated arguments — not a general-purpose binary.
+
+Defaults:nginx-diag !requiretty
+Defaults:nginx-diag !authenticate
+# Do not let the account's own environment influence a root process.
+Defaults:nginx-diag env_reset
+Defaults:nginx-diag secure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+# Every escalation is logged with the exact argument vector.
+Defaults:nginx-diag log_input, log_output, logfile="/var/log/sudo-nginx-diag.log"
+
+nginx-diag ALL=(root) NOPASSWD: /usr/local/sbin/nginx-diag
+
+# ---------------------------------------------------------------------------
+# What must NEVER appear in this file, and why
+# ---------------------------------------------------------------------------
+#
+#   nginx-diag ALL=(root) NOPASSWD: /usr/sbin/nginx *
+#       `nginx -c /any/file -T` is arbitrary file read as root, and `nginx -s
+#       reload` is a service control. A wildcard on nginx is not a read-only grant.
+#
+#   nginx-diag ALL=(root) NOPASSWD: /bin/sh, /bin/cat, /usr/bin/tail
+#       `sudo sh` is a root shell. `sudo cat` reads /etc/shadow and every private
+#       key on the host. `sudo tail /any/file` is the same read with extra steps.
+#
+#   nginx-diag ALL=(root) NOPASSWD: /usr/local/sbin/nginx-diag *
+#       The trailing wildcard is redundant here (sudo already permits arguments)
+#       and invites the habit of adding one to entries where it is catastrophic.
+#
+#   Any entry naming a script the nginx-diag user can write to.
+#       Check the whole path: `ls -ld / /usr /usr/local /usr/local/sbin`. A
+#       group-writable /usr/local/sbin turns this single line into a root shell.
+#
+# If the diagnostic account can already read /etc/nginx and /var/log/nginx —
+# for example by adding it to the `adm` group for logs and granting an ACL on
+# the config — then delete this file entirely and set `privilege: none` in the
+# MCP inventory. No sudo at all is the better posture; see docs/SECURITY.md.
