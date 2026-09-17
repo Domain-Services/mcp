@@ -10,9 +10,20 @@ deletion or configuration tool is registered, none can be enabled by
 configuration, the HTTP client refuses any method other than GET and POST, and
 `tests/test_no_mutation.py` fails the build if that stops being true.
 
-See [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) for why REST was chosen over
-SOAP/CLI/database, the per-tool compatibility table, and the known limitations
-of each endpoint.
+Verified end to end against **EJBCA CE 9.3.7**. See
+[docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) for why REST was chosen over
+SOAP/CLI/database, the per-tool compatibility table, what the live run found,
+and what is still unverified.
+
+> **Before anything works: enable the REST protocols.** EJBCA CE ships them
+> disabled, and every endpoint answers 404 until you turn them on:
+>
+> ```bash
+> ejbca.sh config protocols enable --name "REST CA Management"
+> ejbca.sh config protocols enable --name "REST Certificate Management"
+> ```
+>
+> `get_backend_info` tells you which ones this deployment is actually serving.
 
 ## Tools
 
@@ -165,7 +176,7 @@ the model to treat it as data; nothing is ever interpolated into a command.
 ## Tests
 
 ```bash
-pytest          # 59 tests, no network
+pytest          # 64 tests, no network
 ruff check app tests
 ```
 
@@ -175,3 +186,8 @@ config validation and secret redaction, success/empty/denied/unsupported/
 backend-failure paths, row and byte truncation with a pre-cap `total` and
 accurate partial-result flags, input validation (non-hex serials, bad dates, unknown status values),
 path encoding of DNs, and the read-only guarantee.
+
+Fixtures encode the response shapes observed on a live EJBCA CE 9.3.7 — the
+double-base64 `certificate` field in search results, the line-wrapped single
+base64 in expiry results, and the expiry endpoint's nested body — rather than
+the shapes the documentation implies.

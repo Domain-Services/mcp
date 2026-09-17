@@ -5,21 +5,44 @@
 **EJBCA Community.** Not Enterprise. That rules out a large part of what EJBCA
 documentation describes, and it is the first thing to get right.
 
-Nothing in this repository (config, CI, Helm values, environment) names an
-EJBCA instance, version or deployment method, so **the installed version was
-not determinable from the repository**. Rather than assume one, the server
-detects it at runtime: `get_backend_info` calls EJBCA's own
+Nothing in this repository names an EJBCA instance, version or deployment
+method, so the target version was not determinable from the repository and the
+server detects it at runtime: `get_backend_info` calls EJBCA's own
 `/v1/ca/status` and `/v1/certificate/status`, reports the build string EJBCA
 returns, and reports per-resource availability. Every tool maps a missing
 endpoint to `Unsupported` in `errors[]` instead of inventing a result.
 
-**What still needs live verification** is listed at the bottom of this file.
+**Verified live against EJBCA CE 9.3.7** (`EJBCA 9.3.7 Community
+(afce321eed98ab06bd8cc78e89fc50b73a5b8db4)`), deployed from
+`~/pki-eks/k8s/overlays/docker-desktop` on Docker Desktop Kubernetes, with a
+client-certificate administrator. Every tool in the table below was executed
+against it. What that run changed is recorded under "Verified findings".
+
+## Prerequisite: the REST protocols ship DISABLED
+
+EJBCA CE 9.3.7 starts with every REST protocol off. Until they are enabled,
+every endpoint here answers 404 and `get_backend_info` correctly reports the
+resources as unavailable — the server is working, EJBCA is simply not serving
+the API. Enable exactly what this server reads, nothing more:
+
+```bash
+POD=$(kubectl -n pki get pod -l app=ejbca -o jsonpath='{.items[0].metadata.name}')
+for p in "REST CA Management" "REST Certificate Management" \
+         "REST Certificate Management V2"; do
+  kubectl -n pki exec "$POD" -- /opt/keyfactor/bin/ejbca.sh \
+    config protocols enable --name "$p"
+done
+kubectl -n pki exec "$POD" -- /opt/keyfactor/bin/ejbca.sh config protocols status
+```
+
+Leave `REST End Entity Management`, `REST Configdump` and the rest disabled:
+this server never calls them, and they are the mutating half of the API.
 
 ## Interfaces considered
 
 | Interface | Community? | Verdict |
 |---|---|---|
-| **REST** (`/ejbca/ejbca-rest-api`) | Partly — a subset since **7.9.0.1**: the CA resource and the certificate resource, which includes search, expiry and revocation status | **Selected.** JSON over mutually-authenticated HTTPS; no shell access to the CA host; the exact operations this server needs are in the Community subset |
+| **REST** (`/ejbca/ejbca-rest-api`) | Partly — a subset since **7.9.0.1**: the CA resource and the certificate resource, which includes search, expiry and revocation status. Confirmed present on CE 9.3.7, **v2 certificate search included** | **Selected.** JSON over mutually-authenticated HTTPS; no shell access to the CA host; the exact operations this server needs are in the Community subset |
 | **Management REST API** (end entities, profiles, config, CA management) | No — Enterprise | Not used. Out of scope anyway: all of it is mutation or configuration |
 | **SOAP Web Service** (`EjbcaWS`) | No — Enterprise | Not used |
 | **CLI** (`ejbca.sh` / `clientToolBox`) | Yes | Rejected as the default: it requires shell (or container `exec`) access to the application server, i.e. a much stronger foothold than a view-only administrator certificate, and it returns human-formatted text that has to be scraped. Kept as the documented fallback if a Community build predates the REST subset — see below |
@@ -72,6 +95,18 @@ Not implemented, deliberately: everything that writes
 
 ## Known limitations
 
+- **The two endpoints encode certificates differently.** `/v1/certificate/search`
+  returns the `certificate` field as base64 **of base64** of the DER — one
+  decode leaves ASCII "MIID…" — while `/v1/certificate/expire` returns plain
+  base64 DER, line-wrapped. Both say `"response_format": "DER"`. `certparse`
+  accepts either.
+- **The expiry endpoint uses a different response shape** from the search
+  endpoints: rows live under `certificates_rest_response.certificates` and
+  paging under `pagination_rest_response_component`, not at the top level. Its
+  `number_of_results` reads **0 in a response that carries rows**, so it is
+  ignored; `more_results` and `next_offset` behave and are what paging follows.
+  That is why `list_expiring_certificates` reports `total` as this page's row
+  count and says so in `notes` — EJBCA offers no trustworthy total here.
 - **`/v1/certificate/search` does not page.** It takes
   `max_number_of_results` and returns `more_results: true` when it stopped
   early. That flag is surfaced as `truncated: true` plus a note; there is no way
@@ -86,9 +121,6 @@ Not implemented, deliberately: everything that writes
   revocation status cannot be looked up at all.
 - **EJBCA's expiry endpoint does not filter revoked certificates.** A row in
   `list_expiring_certificates` may already be revoked.
-- **`total_certs` in the expiry response** is EJBCA's count for the window; it
-  is what `list_expiring_certificates` reports as the envelope's `total`, and
-  is the only honest total this API gives.
 - **Broad searches time out rather than answer.** The certificate table can
   hold millions of rows, so `search_certificates` refuses to run without at
   least one criterion.
@@ -104,17 +136,35 @@ caps — and is **not implemented here**. Upgrading Community to ≥ 7.9.0.1 (or
 ≥ 8.x) is the cheaper path; if it is not available, that adapter is the change
 to make, behind the same tool surface.
 
-## Live verification still required
+## Verified findings (EJBCA CE 9.3.7, 2026-09-17)
 
-Everything below was built against the published EJBCA REST contract and
-verified with fixtures, not against a live CA:
+Running against a live CA changed three things. All three were bugs that
+fixtures alone could not have caught, because they are contract details the
+published documentation does not state:
 
-1. The exact `revision` string EJBCA returns, and therefore the reported version.
-2. Field names in `/v1/ca` and search responses (`subject_dn`, `issuer_dn`,
-   `certificate`, `more_results`, `pagination.total_certs`) — snake_case is
-   assumed throughout, matching the published SDK and docs.
-3. `/v1/certificate/expire`'s pagination block on the target build (it has
-   changed shape historically; see ECA-7159 for a clustered-offset bug).
-4. Whether the target build serves `/v2/certificate/search`.
-5. That the read-only administrator's access rules are sufficient for every
-   endpoint above and insufficient for everything else.
+1. **Search results did not parse.** The double-base64 encoding above. Every
+   search row came back with a `parse_error` instead of a certificate.
+2. **v2 search was reported missing when it was present.** The capability probe
+   sent `current_page: 0` (EJBCA requires > 0) and then an empty criteria list;
+   EJBCA answers 400 to both. A 400 proves the endpoint exists — it parsed and
+   rejected the probe — so the probe now reads `InvalidInput` as "present".
+3. **Expiring certificates always came back empty.** The nested response shape
+   above; the flat `{"certificates": [...]}` read yielded nothing.
+
+Confirmed working as designed: the `revision` string, CA listing and chain
+download, search filters, exact-serial resolution, revocation status,
+row/byte truncation with paging, "no matches" as an empty successful answer,
+and `NotFound` for an absent serial.
+
+## Still unverified
+
+- **Least-privilege access rules.** The live run used a Super Administrator
+  identity. The view-only rule set in the README is from EJBCA's documentation
+  and has not been exercised end to end; expect to adjust it.
+- **Scale.** The lab CA holds three certificates. Row and byte truncation are
+  covered by tests, but no query has met a real certificate table.
+- **OAuth bearer authentication** (`EJBCA_OAUTH_TOKEN`) — the lab authenticates
+  by client certificate only.
+- **EJBCA 7.9.x–8.x.** Only 9.3.7 has been exercised. The endpoints used are
+  the oldest and most stable part of the REST surface, but the two encoding
+  quirks above are evidence that shapes do drift between builds.
