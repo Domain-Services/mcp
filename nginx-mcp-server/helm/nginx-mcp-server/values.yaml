@@ -1,0 +1,102 @@
+replicaCount: 1
+
+image:
+  repository: registry.example.com/nginx-mcp-server
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+server:
+  transport: streamable-http
+  path: /mcp
+  port: 8000
+  logFormat: json
+  logLevel: INFO
+  environment: production
+
+# Resource ceilings. An inventory entry may lower any of these, never raise them.
+limits:
+  connectTimeout: 10
+  commandTimeout: 20
+  toolTimeout: 60
+  snapshotTimeout: 90
+  snapshotConcurrency: 3
+  maxOutputBytes: 262144
+  maxResponseBytes: 400000
+  maxLogLines: 2000
+
+# The inventory, mounted read-only from a ConfigMap. Paste the contents of your
+# inventory.yaml here (see examples/inventory.example.yaml). It contains NO
+# credentials — only references to them.
+inventory:
+  create: true
+  content: |
+    version: 1
+    servers: []
+
+# known_hosts for strict host-key verification. Connections are refused until
+# the target's key appears here. There is no way to disable this.
+knownHosts:
+  create: true
+  content: ""
+
+# SSH private keys, from a pre-created Secret. Never put key material in values.
+#   kubectl create secret generic nginx-mcp-keys --from-file=edge-proxy-01=./id_ed25519
+sshKeys:
+  secretName: nginx-mcp-keys
+  mountPath: /etc/nginx-mcp/keys
+
+service:
+  type: ClusterIP
+  port: 8000
+
+route:
+  enabled: false
+  host: ""
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+
+# An HTTP deployment MUST sit behind authentication and an allowlist of approved
+# clients. This server ships no authentication of its own, so the NetworkPolicy
+# below is the minimum: only the named namespaces may reach it.
+networkPolicy:
+  enabled: true
+  allowedNamespaces: []
+  # Egress: the SSH port of the NGINX estate, and nothing else.
+  egress:
+    enabled: true
+    sshCidrs: []
+    dnsPort: 53
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+persistence:
+  audit:
+    enabled: true
+    size: 1Gi
+    storageClass: ""
+
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

@@ -1,0 +1,16 @@
+.git/
+.gitignore
+lab/
+tests/
+docs/
+deploy/
+examples/
+helm/
+*.md
+!README.md
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+data/
+env.example

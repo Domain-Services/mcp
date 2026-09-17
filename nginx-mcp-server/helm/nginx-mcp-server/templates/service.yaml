@@ -1,0 +1,51 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "nginx-mcp-server.fullname" . }}
+  labels: {{- include "nginx-mcp-server.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+    - port: {{ .Values.service.port }}
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector: {{- include "nginx-mcp-server.selectorLabels" . | nindent 4 }}
+{{- if .Values.persistence.audit.enabled }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "nginx-mcp-server.fullname" . }}-audit
+  labels: {{- include "nginx-mcp-server.labels" . | nindent 4 }}
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: {{ .Values.persistence.audit.size }}
+  {{- with .Values.persistence.audit.storageClass }}
+  storageClassName: {{ . }}
+  {{- end }}
+{{- end }}
+{{- if .Values.route.enabled }}
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: {{ include "nginx-mcp-server.fullname" . }}
+  labels: {{- include "nginx-mcp-server.labels" . | nindent 4 }}
+  annotations:
+    # This server ships no authentication. A Route without an authenticating
+    # proxy in front publishes read access to every NGINX host in the inventory.
+    nginx-mcp/authentication-required: "true"
+spec:
+  {{- with .Values.route.host }}
+  host: {{ . }}
+  {{- end }}
+  to:
+    kind: Service
+    name: {{ include "nginx-mcp-server.fullname" . }}
+  port:
+    targetPort: http
+  tls: {{- toYaml .Values.route.tls | nindent 4 }}
+{{- end }}

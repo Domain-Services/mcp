@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "nginx-mcp-server.fullname" . }}-config
+  labels: {{- include "nginx-mcp-server.labels" . | nindent 4 }}
+data:
+  # The inventory carries NO credentials — only references to the keys mounted
+  # from the Secret named in .Values.sshKeys.secretName. The server refuses an
+  # inventory containing password/passphrase/private_key/key_data.
+  inventory.yaml: |
+{{ .Values.inventory.content | indent 4 }}
+  # Strict host-key verification reads this. An empty file means every
+  # connection is refused, which is the correct failure mode.
+  known_hosts: |
+{{ .Values.knownHosts.content | indent 4 }}

@@ -1,0 +1,46 @@
+{{ include "nginx-mcp-server.fullname" . }} is deployed.
+
+Targets configured: {{ len (regexFindAll "(?m)^[[:space:]]*- id:" .Values.inventory.content -1) }}
+
+BEFORE anyone connects, check these three things:
+
+1. known_hosts is populated.
+   An empty knownHosts.content means every SSH connection is refused — which is
+   the correct failure mode, but it means nothing works yet.
+
+     kubectl exec deploy/{{ include "nginx-mcp-server.fullname" . }} -- \
+       wc -l /etc/nginx-mcp/known_hosts
+
+2. The SSH key Secret exists and is mounted 0400.
+
+     kubectl get secret {{ .Values.sshKeys.secretName }}
+
+3. Authentication is in front of this service.
+{{- if .Values.route.enabled }}
+
+   !! A Route is enabled ({{ .Values.route.host | default "cluster default host" }}).
+   !! This server ships NO authentication of its own. A Route without an
+   !! authenticating proxy publishes read access to the configuration, logs and
+   !! certificates of every NGINX host in the inventory. Put an OAuth proxy or
+   !! equivalent in front of it, and keep the NetworkPolicy restrictive.
+{{- else }}
+   No Route is enabled — the service is cluster-internal. Keep it that way
+   unless an authenticating proxy sits in front.
+{{- end }}
+{{- if not .Values.networkPolicy.allowedNamespaces }}
+
+   NetworkPolicy has no allowedNamespaces, so all ingress is denied. Add the
+   namespaces of approved MCP clients to reach it.
+{{- end }}
+
+Check the server came up and loaded its inventory:
+
+  kubectl logs deploy/{{ include "nginx-mcp-server.fullname" . }} | head -20
+
+Audit lines (one per tool call):
+
+  kubectl exec deploy/{{ include "nginx-mcp-server.fullname" . }} -- \
+    tail -5 /data/audit/nginx-mcp-audit.jsonl
+
+This server has no write tools. It cannot change configuration, reload NGINX, or
+signal any process. See docs/SECURITY.md for the two honest caveats to that.

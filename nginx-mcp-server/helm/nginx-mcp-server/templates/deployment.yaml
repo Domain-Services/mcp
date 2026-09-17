@@ -1,0 +1,121 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "nginx-mcp-server.fullname" . }}
+  labels: {{- include "nginx-mcp-server.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels: {{- include "nginx-mcp-server.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "nginx-mcp-server.selectorLabels" . | nindent 8 }}
+      annotations:
+        # Roll the pod when the inventory or known_hosts change: both are policy,
+        # and a stale mounted copy is a stale policy.
+        checksum/config: {{ include (print $.Template.BasePath "/config.yaml") . | sha256sum }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext: {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: server
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext: {{- toYaml .Values.securityContext | nindent 12 }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.server.port }}
+          env:
+            - name: MCP_TRANSPORT
+              value: {{ .Values.server.transport | quote }}
+            - name: MCP_HTTP_HOST
+              value: "0.0.0.0"
+            - name: MCP_HTTP_PORT
+              value: {{ .Values.server.port | quote }}
+            - name: MCP_HTTP_PATH
+              value: {{ .Values.server.path | quote }}
+            - name: LOG_FORMAT
+              value: {{ .Values.server.logFormat | quote }}
+            - name: LOG_LEVEL
+              value: {{ .Values.server.logLevel | quote }}
+            - name: NGINX_MCP_ENVIRONMENT
+              value: {{ .Values.server.environment | quote }}
+            - name: NGINX_MCP_INVENTORY
+              value: /etc/nginx-mcp/inventory.yaml
+            - name: NGINX_MCP_KNOWN_HOSTS
+              value: /etc/nginx-mcp/known_hosts
+            - name: NGINX_MCP_AUDIT_LOG_PATH
+              value: /data/audit/nginx-mcp-audit.jsonl
+            - name: NGINX_MCP_CONNECT_TIMEOUT
+              value: {{ .Values.limits.connectTimeout | quote }}
+            - name: NGINX_MCP_COMMAND_TIMEOUT
+              value: {{ .Values.limits.commandTimeout | quote }}
+            - name: NGINX_MCP_TOOL_TIMEOUT
+              value: {{ .Values.limits.toolTimeout | quote }}
+            - name: NGINX_MCP_SNAPSHOT_TIMEOUT
+              value: {{ .Values.limits.snapshotTimeout | quote }}
+            - name: NGINX_MCP_SNAPSHOT_CONCURRENCY
+              value: {{ .Values.limits.snapshotConcurrency | quote }}
+            - name: NGINX_MCP_MAX_OUTPUT_BYTES
+              value: {{ .Values.limits.maxOutputBytes | quote }}
+            - name: NGINX_MCP_MAX_RESPONSE_BYTES
+              value: {{ .Values.limits.maxResponseBytes | quote }}
+            - name: NGINX_MCP_MAX_LOG_LINES
+              value: {{ .Values.limits.maxLogLines | quote }}
+          volumeMounts:
+            - name: config
+              mountPath: /etc/nginx-mcp/inventory.yaml
+              subPath: inventory.yaml
+              readOnly: true
+            - name: config
+              mountPath: /etc/nginx-mcp/known_hosts
+              subPath: known_hosts
+              readOnly: true
+            - name: ssh-keys
+              mountPath: {{ .Values.sshKeys.mountPath }}
+              readOnly: true
+            - name: audit
+              mountPath: /data/audit
+            # readOnlyRootFilesystem: everything else is read-only, so /tmp has
+            # to be explicit.
+            - name: tmp
+              mountPath: /tmp
+          readinessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+      volumes:
+        - name: config
+          configMap:
+            name: {{ include "nginx-mcp-server.fullname" . }}-config
+        - name: ssh-keys
+          secret:
+            secretName: {{ .Values.sshKeys.secretName }}
+            defaultMode: 0400
+        - name: tmp
+          emptyDir: {}
+        - name: audit
+        {{- if .Values.persistence.audit.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ include "nginx-mcp-server.fullname" . }}-audit
+        {{- else }}
+          emptyDir: {}
+        {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity: {{- toYaml . | nindent 8 }}
+      {{- end }}

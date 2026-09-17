@@ -1,0 +1,44 @@
+# nginx-mcp-server — lint and test.
+# The image build lives in the root pipeline (`build-nginx-mcp`), gated on
+# `path: "nginx-mcp-server/**"`, matching the other servers.
+when:
+  path: "nginx-mcp-server/**"
+
+steps:
+  lint:
+    image: python:3.12
+    commands:
+      - cd nginx-mcp-server
+      - pip install ruff
+      - ruff check app tests
+
+  test:
+    image: python:3.12
+    commands:
+      - cd nginx-mcp-server
+      - pip install -e ".[dev]"
+      # The default run excludes the `integration` marker: the live AWS suite is
+      # explicit and separately runnable (tests/integration/README.md). It needs
+      # real infrastructure and must never be a silent CI dependency.
+      - pytest -q
+
+  shellcheck:
+    image: koalaman/shellcheck-alpine:stable
+    commands:
+      # The dispatcher and the wrapper are a security boundary; a quoting
+      # mistake in either is the whole ballgame.
+      - shellcheck -s sh nginx-mcp-server/deploy/dispatcher/nginx-diag-dispatch
+      - shellcheck -s sh nginx-mcp-server/deploy/dispatcher/nginx-diag
+      - shellcheck -s bash nginx-mcp-server/lab/bootstrap.sh
+      - shellcheck -s bash nginx-mcp-server/lab/teardown.sh
+      - shellcheck -s bash nginx-mcp-server/tests/integration/run_integration.sh
+
+  helm-lint:
+    image: alpine/helm:3.14.0
+    commands:
+      - helm lint nginx-mcp-server/helm/nginx-mcp-server
+
+  terraform-fmt:
+    image: hashicorp/terraform:1.13
+    commands:
+      - terraform fmt -check -diff nginx-mcp-server/lab/terraform

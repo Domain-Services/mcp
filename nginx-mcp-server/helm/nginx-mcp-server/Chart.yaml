@@ -1,0 +1,11 @@
+apiVersion: v2
+name: nginx-mcp-server
+description: Read-only MCP server for troubleshooting open-source NGINX over SSH
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+keywords:
+  - mcp
+  - nginx
+  - troubleshooting
+  - read-only
