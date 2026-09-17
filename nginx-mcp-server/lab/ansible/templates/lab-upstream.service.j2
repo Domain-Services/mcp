@@ -1,0 +1,20 @@
+[Unit]
+Description=nginx-mcp lab toy upstream (static JSON on :{{ live_upstream_port }})
+After=network.target
+
+[Service]
+# A one-line stdlib HTTP server. It exists so the "healthy reverse proxy"
+# fixture has something real to proxy to; nothing else depends on it.
+ExecStart=/usr/bin/python3 -m http.server {{ live_upstream_port }} --bind 127.0.0.1 --directory /usr/share/nginx/html
+Restart=on-failure
+User=www-data
+Group=www-data
+
+# The upstream is a fixture, not a service anyone should trust.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

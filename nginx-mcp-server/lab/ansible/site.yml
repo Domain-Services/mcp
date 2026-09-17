@@ -1,0 +1,232 @@
+---
+# Provisioning for the disposable nginx lab.
+#
+# THIS IS THE PROVISIONING HARNESS, NOT THE MCP. It installs packages, writes
+# configuration, creates accounts and reloads nginx — all things the MCP server
+# is forbidden to do. Keeping them here is the point: the MCP gained no write
+# tool in order to make these tests possible.
+#
+# It runs against the disposable lab only. It does not touch pre-existing
+# accounts, SSH settings, permissions or nginx configuration on any other host.
+#
+#   ansible-playbook -i inventory.ini site.yml
+#
+- name: Provision the nginx integration lab
+  hosts: lab
+  become: true
+
+  vars:
+    diag_user: nginx-diag
+    fixture_dir: /etc/nginx/fixtures
+    cert_dir: /etc/nginx/ssl
+    # A deliberately dead port: nothing listens here, so the reverse proxy in
+    # front of it returns 502 on every request. That is the controlled failure
+    # the error-summary scenario needs.
+    dead_upstream_port: 9999
+    live_upstream_port: 9101
+
+  tasks:
+    - name: Install nginx and the diagnostic tooling the server expects
+      ansible.builtin.apt:
+        name:
+          - nginx
+          - openssl
+          - curl
+          - iproute2      # ss
+          - acl
+        state: present
+        update_cache: true
+
+    # -----------------------------------------------------------------------
+    # Diagnostic account — minimum permissions, no shell of its own
+    # -----------------------------------------------------------------------
+
+    - name: Create the diagnostic account
+      ansible.builtin.user:
+        name: "{{ diag_user }}"
+        system: true
+        shell: /bin/sh          # the forced command runs through it; no login
+        create_home: true
+        password: '!'           # locked: key authentication only
+        groups: adm             # /var/log/nginx is 0640 root:adm
+        append: true
+
+    - name: Install the root-owned diagnostic wrapper
+      ansible.builtin.copy:
+        src: ../../deploy/dispatcher/nginx-diag
+        dest: /usr/local/sbin/nginx-diag
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Install the forced-command dispatcher
+      ansible.builtin.copy:
+        src: ../../deploy/dispatcher/nginx-diag-dispatch
+        dest: /usr/local/bin/nginx-diag-dispatch
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Assert the wrapper's whole path is unwritable by the diagnostic account
+      ansible.builtin.command:
+        cmd: >-
+          find / /usr /usr/local /usr/local/sbin /usr/local/bin
+          -maxdepth 0 \( -perm -0002 -o -perm -0020 \) -print
+      register: writable_parents
+      changed_when: false
+      failed_when: writable_parents.stdout | length > 0
+
+    - name: Install the narrow sudoers rule
+      ansible.builtin.copy:
+        src: ../../deploy/sudoers/nginx-mcp
+        dest: /etc/sudoers.d/nginx-mcp
+        owner: root
+        group: root
+        mode: "0440"
+        validate: "visudo -cf %s"
+
+    - name: Install the MCP's public key with a forced command and no forwarding
+      ansible.posix.authorized_key:
+        user: "{{ diag_user }}"
+        key: "{{ mcp_public_key }}"
+        key_options: >-
+          command="/usr/local/bin/nginx-diag-dispatch",no-pty,no-agent-forwarding,no-port-forwarding,no-user-rc,no-X11-forwarding
+        exclusive: true
+
+    # -----------------------------------------------------------------------
+    # Fixtures
+    # -----------------------------------------------------------------------
+
+    - name: Create the fixture and certificate directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+      loop:
+        - "{{ fixture_dir }}"
+        - "{{ cert_dir }}"
+
+    - name: Generate a self-signed TEST certificate
+      ansible.builtin.command:
+        cmd: >-
+          openssl req -x509 -newkey rsa:2048 -nodes
+          -keyout {{ cert_dir }}/lab.key -out {{ cert_dir }}/lab.pem
+          -days 825 -subj "/C=IL/O=nginx-mcp-lab/CN=healthy.lab.test"
+          -addext "subjectAltName=DNS:healthy.lab.test,DNS:proxy.lab.test,DNS:broken.lab.test"
+        creates: "{{ cert_dir }}/lab.pem"
+
+    - name: Lock the private key down (the MCP must never be able to read it)
+      ansible.builtin.file:
+        path: "{{ cert_dir }}/lab.key"
+        owner: root
+        group: root
+        mode: "0600"
+
+    - name: Make the public certificate readable
+      ansible.builtin.file:
+        path: "{{ cert_dir }}/lab.pem"
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Deploy the ACTIVE fixture virtual hosts
+      ansible.builtin.template:
+        src: fixtures.conf.j2
+        dest: /etc/nginx/conf.d/lab-fixtures.conf
+        owner: root
+        group: root
+        mode: "0644"
+      notify: reload nginx
+
+    # The invalid configuration is a SEPARATE file that nginx never loads. The
+    # harness tests it with `nginx -t -c`, so a deliberately broken config is
+    # exercised without replacing the active one or disturbing the service —
+    # and the MCP still exposes no way to choose a config path.
+    - name: Deploy the invalid configuration fixture (never loaded)
+      ansible.builtin.copy:
+        src: invalid.conf
+        dest: "{{ fixture_dir }}/invalid.conf"
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Install the fixture-only config test helper
+      ansible.builtin.template:
+        src: nginx-lab-fixture-test.j2
+        dest: /usr/local/sbin/nginx-lab-fixture-test
+        owner: root
+        group: root
+        mode: "0750"
+
+    # -----------------------------------------------------------------------
+    # A live upstream, and a dead one
+    # -----------------------------------------------------------------------
+
+    - name: Install the toy upstream service
+      ansible.builtin.template:
+        src: lab-upstream.service.j2
+        dest: /etc/systemd/system/lab-upstream.service
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Start the toy upstream
+      ansible.builtin.systemd:
+        name: lab-upstream
+        state: started
+        enabled: true
+        daemon_reload: true
+
+    - name: Ensure nginx is running with the fixtures loaded
+      ansible.builtin.systemd:
+        name: nginx
+        state: started
+        enabled: true
+
+    - name: Flush handlers so the log-generation step sees the fixtures
+      ansible.builtin.meta: flush_handlers
+
+    # -----------------------------------------------------------------------
+    # Representative log entries
+    # -----------------------------------------------------------------------
+
+    - name: Generate healthy traffic
+      ansible.builtin.command:
+        cmd: 'curl -s -o /dev/null -H "Host: healthy.lab.test" http://127.0.0.1/'
+      changed_when: false
+      loop: "{{ range(0, 5) | list }}"
+
+    - name: Generate proxied traffic through the live upstream
+      ansible.builtin.command:
+        cmd: 'curl -s -o /dev/null -H "Host: proxy.lab.test" http://127.0.0.1/api/status'
+      changed_when: false
+      loop: "{{ range(0, 3) | list }}"
+
+    - name: Generate the controlled 502s against the dead upstream
+      ansible.builtin.command:
+        cmd: 'curl -s -o /dev/null -H "Host: broken.lab.test" http://127.0.0.1/checkout'
+      changed_when: false
+      loop: "{{ range(0, 6) | list }}"
+
+    - name: Generate a 404 and a request carrying a dummy secret (for redaction testing)
+      ansible.builtin.command:
+        cmd: >-
+          curl -s -o /dev/null -H "Host: healthy.lab.test"
+          "http://127.0.0.1/missing?access_token=DUMMY-LAB-TOKEN-NOT-A-REAL-SECRET"
+      changed_when: false
+
+    - name: Report what was created
+      ansible.builtin.debug:
+        msg:
+          - "Fixtures: healthy.lab.test, proxy.lab.test (live upstream :{{ live_upstream_port }}), broken.lab.test (dead upstream :{{ dead_upstream_port }} -> 502)"
+          - "Certificate: {{ cert_dir }}/lab.pem (public) / lab.key (0600 root, must stay unreadable to the MCP)"
+          - "Invalid config fixture: {{ fixture_dir }}/invalid.conf (NOT loaded)"
+          - "Diagnostic account: {{ diag_user }} with a forced command and one sudoers entry"
+
+  handlers:
+    - name: reload nginx
+      ansible.builtin.systemd:
+        name: nginx
+        state: reloaded

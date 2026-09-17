@@ -1,0 +1,27 @@
+#!/bin/sh
+# nginx-lab-fixture-test — LAB HARNESS ONLY. Not part of the MCP server.
+#
+# Validates a named fixture configuration with `nginx -t -c`, without replacing
+# the active configuration and without touching the running service.
+#
+# The fixture is chosen by NAME from a fixed list, not by path: even in the lab
+# harness, "pass me a config path" is the shape of an arbitrary-file-read bug,
+# and `nginx -t -c /etc/shadow` leaks file contents through its error message.
+#
+# Usage: nginx-lab-fixture-test invalid|valid
+
+set -eu
+
+FIXTURE_DIR="{{ fixture_dir }}"
+
+case "${1:-}" in
+    invalid) CONFIG="$FIXTURE_DIR/invalid.conf" ;;
+    valid)   CONFIG="/etc/nginx/nginx.conf" ;;
+    *)
+        echo "usage: $0 invalid|valid" >&2
+        exit 64
+        ;;
+esac
+
+# -t only. Never -s reload, never -s reopen.
+exec /usr/sbin/nginx -t -c "$CONFIG" 2>&1

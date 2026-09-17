@@ -1,0 +1,5 @@
+.generated/
+terraform/.terraform/
+terraform/.lab-key
+terraform/*.tfstate*
+ansible/inventory.ini
