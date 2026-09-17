@@ -10,3 +10,7 @@ build/
 .ruff_cache/
 .coverage
 .DS_Store
+
+# Saved container images for air-gap transfer (docker save | gzip).
+# Tens of megabytes each — transfer them out of band, never through git.
+*-image.tgz
