@@ -10,6 +10,7 @@ and every write is audit-logged.
 | Server | Version | What it does |
 |---|---|---|
 | [`keycloak-mcp-server`](keycloak-mcp-server/) | 0.1.0 | Keycloak / RHBK visibility over the Admin API. Config changes render Terraform templates and open a Bitbucket PR — no direct writes, no drift. |
+| [`ejbca-mcp-server`](ejbca-mcp-server/) | 0.1.0 | EJBCA Community PKI visibility over the EJBCA REST interface. Read-only by construction — CAs, certificate details, bounded search, expiry and revocation status; no enrolment or revocation tool exists to enable. |
 | [`winfra-mcp-server`](winfra-mcp-server/) | 1.1.1 | Windows infrastructure visibility (GPO, DNS, DHCP, DFS, AD, endpoints) over PowerShell Remoting (PSRP/WinRM), with gated single-target writes and a GitOps policy-repo flow. |
 
 Each server is self-contained — own `pyproject.toml`, Dockerfile, Helm chart,

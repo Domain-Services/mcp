@@ -41,6 +41,20 @@ steps:
     when:
       path: "keycloak-mcp-server/**"
 
+  build-ejbca-mcp:
+    image: woodpeckerci/plugin-docker-buildx
+    settings:
+      repo: ${REGISTRY}/ejbca-mcp-server
+      dockerfile: ejbca-mcp-server/Dockerfile
+      context: ejbca-mcp-server
+      platforms: linux/amd64
+      tags: [latest, "${CI_COMMIT_SHA:0:8}"]
+      registry: ${REGISTRY}
+      username: { from_secret: registry_user }
+      password: { from_secret: registry_password }
+    when:
+      path: "ejbca-mcp-server/**"
+
   build-winfra-mcp:
     image: woodpeckerci/plugin-docker-buildx
     settings:

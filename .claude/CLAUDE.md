@@ -7,6 +7,7 @@ independent images to air-gapped environments).
 | Server | Purpose |
 |---|---|
 | `keycloak-mcp-server` | Read-only Keycloak/RHBK Admin API + Terraform-PR write path |
+| `ejbca-mcp-server` | Read-only EJBCA Community PKI visibility over the EJBCA REST interface (no write path at all) |
 | `winfra-mcp-server` | Read-only Windows infra visibility (GPO/DNS/DHCP/DFS/AD) over PSRP/WinRM + gated GitOps writes |
 
 ## How an MCP server works here
